@@ -52,7 +52,7 @@ ${resim("ana", "Ana pencere — numaralar aşağıda açıklanmıştır")}
   <li>${no(1)} <b>Konuşulan dil:</b> videoda / toplantıda konuşulan dil.</li>
   <li>${no(2)} <b>⇄</b> konuşulan dil ile altyazı dilini yer değiştirir.</li>
   <li>${no(3)} <b>Altyazı dili:</b> çevirinin yazılacağı dil.</li>
-  <li>${no(4)} <b>Kürtçe Büyük modeli</b> (yalnızca Kurmancî seçiliyken görünür, isteğe bağlı).</li>
+  <li>${no(4)} <b>Kürtçe modeli:</b> Küçük / Orta / Büyük (yalnızca Kurmancî seçiliyken görünür; bkz. “Kürtçe modelleri”).</li>
   <li>${no(5)} <b>Başlat / Durdur</b> düğmesi. Çalışırken kırmızı olur ve “Durdur” yazar.</li>
   <li>${no(6)} <b>Durum satırı:</b> programın ne yaptığını söyler (hazır, dinleniyor, uyarılar).</li>
   <li>${no(7)} Hızlı düğmeler: <b>Altyazı şeridi</b> (göster/gizle), <b>Tıklama geçir</b>, <b>Duraklat</b>,
@@ -61,12 +61,13 @@ ${resim("ana", "Ana pencere — numaralar aşağıda açıklanmıştır")}
   <li>${no(9)} <b>Konuşma geçmişi:</b> bu oturumda söylenen her şey saatiyle birikir; kaçırdığınız cümleleri buradan okuyun.
       Önceki oturumlar <b>Geçmiş</b> düğmesindedir (13).</li>
   <li>${no(10)} Geçmişi <b>kopyala</b>, <b>metin dosyası olarak kaydet</b> (klasörü siz seçersiniz) ya da <b>temizle</b>.</li>
-  <li>${no(11)} <b>Ana sayfa:</b> açık olan ekranı (Öneriler, Geçmiş, Kılavuz, Ayarlar) kapatıp ana ekrana döner (${tus("Esc")}). Açık ekranın düğmesi vurgulu görünür.</li>
+  <li>${no(11)} <b>Ana sayfa:</b> açık olan ekranı (Öneriler, Geçmiş, Kılavuz, Hakkında, Ayarlar) kapatıp ana ekrana döner (${tus("Esc")}). Açık ekranın düğmesi vurgulu görünür.</li>
   <li>${no(12)} <b>Öneriler:</b> bilgisayarınıza uygun ek paketler (ekran kartı hızlandırması, Kürtçe Büyük). Sarı nokta: önerilen bir paket kurulmamış.</li>
   <li>${no(13)} <b>Geçmiş:</b> eski konuşmaları açar; okuyun, indirin ya da silin (bkz. “Eski konuşmalar”).</li>
   <li>${no(14)} <b>Kılavuz:</b> bu kılavuzu açar (${tus("F1")}).</li>
-  <li>${no(15)} <b>Kontrol çubuğu:</b> küçük kontrol çubuğunu açar / kapatır (${tus("Ctrl", "Alt", "M")}).</li>
-  <li>${no(16)} <b>Ayarlar:</b> program dili, tema, altyazı görünümü, kısayollar.</li>
+  <li>${no(15)} <b>Hakkında:</b> sürüm, güncellemeler ve sosyal medya hesaplarımız. Sarı nokta: yeni sürüm var (bkz. “Hakkında ve güncellemeler”).</li>
+  <li>${no(16)} <b>Kontrol çubuğu:</b> küçük kontrol çubuğunu açar / kapatır (${tus("Ctrl", "Alt", "M")}).</li>
+  <li>${no(17)} <b>Ayarlar:</b> program dili, tema, altyazı görünümü, kısayollar.</li>
 </ol>
 <p>Ses ölçeri (dil seçimlerinin üstündeki ince çubuk) bilgisayardan ses geldikçe hareket eder.
 Hareket etmiyorsa program ses duymuyordur (bkz. “Sorun giderme”).</p>`,
@@ -238,6 +239,25 @@ gerek kalmadan hiçbir metin Google'a gönderilmez, çeviri bilgisayarınızda y
 </dl>`,
     },
     {
+      id: "hakkinda", baslik: "Hakkında ve güncellemeler",
+      icerik: `
+<p>Üst çubuktaki <b>Hakkında</b> düğmesi programın sürümünü, geliştiricisini, sosyal medya hesaplarımızı ve güncellemeleri gösterir.</p>
+${resim("hakkinda", "Hakkında ekranı")}
+<ol class="isaretli">
+  <li>${no(1)} <b>Sürüm</b> ve kısa açıklama.</li>
+  <li>${no(2)} <b>Bizi takip edin:</b> Instagram, X, YouTube, TikTok ve resmî site. Düğmeye basınca bağlantı tarayıcınızda açılır.</li>
+  <li>${no(3)} <b>Güncellemeleri denetle:</b> GitHub'daki son sürüme hemen bakar.</li>
+  <li>${no(4)} <b>Yeni sürümleri kendiliğinden denetle:</b> açıkken program açıldıktan kısa süre sonra ve 6 saatte bir bakar. İstemiyorsanız kapatın.</li>
+  <li>${no(5)} <b>İletişim:</b> program ile ilgili X hesabımız.</li>
+</ol>
+<p>Yeni sürüm çıkınca üstte bir şerit görünür, <b>Hakkında</b> düğmesinde sarı nokta belirir ve bir kez bildirim gelir.
+<b>Şimdi güncelle</b>'ye basınca yeni sürüm indirilir, doğrulanır, program kapanır ve yeni sürümle yeniden açılır.
+Ayarlarınız, geçmişiniz ve indirdiğiniz modeller korunur.</p>
+<p class="not">Güncellemeler yalnızca programın resmî GitHub sayfasından (github.com/SiberNietzche/MED-LIVE-TRANSLATE) indirilir.
+İndirilen dosyanın SHA256 özeti yayınlananla eşleşmezse kurulmaz. Denetim sırasında GitHub'a yalnızca sürüm sorusu gider;
+konuşma metni ya da kişisel bilgi gönderilmez.</p>`,
+    },
+    {
       id: "iletisim", baslik: "İletişim",
       icerik: `
 <p>Program ile ilgili iletişim için X'te <b>@seyfi_polat21</b> (x.com/seyfi_polat21) hesabından bize ulaşabilirsiniz.
@@ -245,7 +265,7 @@ Bir hata bildirirken ne yaptığınızı ve ne olduğunu yazın. Diğer hesaplar
 <p>Gerekirse şu klasördeki <b>motor_gunluk.txt</b> ve <b>kurulum_gunluk.txt</b> dosyalarını ekleyebilirsiniz
 (konuşma metni içermezler): <code>%LOCALAPPDATA%\\MED LIVE TRANSLATE</code> — Windows gezgininin adres çubuğuna yazıp Enter'a basın.
 Linux'ta: <code>~/.local/share/med-live-translate</code></p>
-<p class="kucuk-not">Kullanılan modeller: OpenAI Whisper (MIT), samil24 Kurmancî Whisper modelleri, Meta NLLB-200
+<p class="kucuk-not">Kullanılan modeller: OpenAI Whisper (MIT), samil24 Kurmancî Whisper modelleri, Meta Omnilingual ASR (Apache 2.0), Meta NLLB-200
 (CC-BY-NC-4.0, yalnızca ticari olmayan kullanım).</p>`,
     },
   ],
@@ -292,7 +312,7 @@ ${resim("ana", "Main window — the numbers are explained below")}
   <li>${no(1)} <b>Spoken language:</b> the language spoken in the video / meeting.</li>
   <li>${no(2)} <b>⇄</b> swaps the spoken and subtitle languages.</li>
   <li>${no(3)} <b>Subtitle language:</b> the language of the translation.</li>
-  <li>${no(4)} <b>Kurdish Large model</b> — only shown when Kurmanji is selected, optional.</li>
+  <li>${no(4)} <b>Kurdish model:</b> Small / Medium / Large (only shown when Kurmanji is selected; see “Kurdish models”).</li>
   <li>${no(5)} <b>Start / Stop</b>. It turns red and reads “Stop” while running.</li>
   <li>${no(6)} <b>Status line:</b> tells you what the program is doing (ready, listening, warnings).</li>
   <li>${no(7)} Quick buttons: <b>Subtitle bar</b> (show/hide), <b>Click-through</b>, <b>Pause</b>,
@@ -301,12 +321,13 @@ ${resim("ana", "Main window — the numbers are explained below")}
   <li>${no(9)} <b>Conversation history:</b> everything said in this session, with the time. Read missed sentences here.
       Earlier sessions are under the <b>History</b> button (13).</li>
   <li>${no(10)} <b>Copy</b>, <b>save as a text file</b> (you choose the folder) or <b>clear</b> the transcript.</li>
-  <li>${no(11)} <b>Home:</b> closes the open screen (Suggestions, History, Guide, Settings) and returns to the main screen (${tus("Esc")}). The button of the open screen is highlighted.</li>
+  <li>${no(11)} <b>Home:</b> closes the open screen (Suggestions, History, Guide, About, Settings) and returns to the main screen (${tus("Esc")}). The button of the open screen is highlighted.</li>
   <li>${no(12)} <b>Suggestions:</b> extra packs that suit your computer (graphics card acceleration, Kurdish Large). A yellow dot means a recommended pack is not installed yet.</li>
   <li>${no(13)} <b>History:</b> opens past conversations to read, download or delete them (see “Past conversations”).</li>
   <li>${no(14)} <b>Guide:</b> opens this guide (${tus("F1")}).</li>
-  <li>${no(15)} <b>Control bar:</b> shows / hides the mini control bar (${tus("Ctrl", "Alt", "M")}).</li>
-  <li>${no(16)} <b>Settings:</b> program language, theme, subtitle appearance, shortcuts.</li>
+  <li>${no(15)} <b>About:</b> version, updates and our social media accounts. A yellow dot means a new version is available (see “About and updates”).</li>
+  <li>${no(16)} <b>Control bar:</b> shows / hides the mini control bar (${tus("Ctrl", "Alt", "M")}).</li>
+  <li>${no(17)} <b>Settings:</b> program language, theme, subtitle appearance, shortcuts.</li>
 </ol>
 <p>The level meter (the thin bar above the language selectors) moves when sound is playing.
 If it does not move, the program hears nothing (see “Troubleshooting”).</p>`,
@@ -479,6 +500,25 @@ translation is done on your computer — you don't need to turn off your interne
 </dl>`,
     },
     {
+      id: "hakkinda", baslik: "About and updates",
+      icerik: `
+<p>The <b>About</b> button in the top bar shows the program version, the developer, our social media accounts and updates.</p>
+${resim("hakkinda", "About screen")}
+<ol class="isaretli">
+  <li>${no(1)} <b>Version</b> and a short description.</li>
+  <li>${no(2)} <b>Follow us:</b> Instagram, X, YouTube, TikTok and the official website. Clicking a button opens the link in your browser.</li>
+  <li>${no(3)} <b>Check for updates:</b> looks for the latest version on GitHub right away.</li>
+  <li>${no(4)} <b>Check for new versions automatically:</b> when on, the program checks shortly after start and every 6 hours. Turn it off if you prefer.</li>
+  <li>${no(5)} <b>Contact:</b> our X account for anything about the program.</li>
+</ol>
+<p>When a new version is out, a bar appears at the top, a yellow dot shows on the <b>About</b> button and you get one notification.
+Click <b>Update now</b>: the new version is downloaded and verified, the program closes and reopens with the new version.
+Your settings, history and downloaded models are kept.</p>
+<p class="not">Updates are downloaded only from the program's official GitHub page (github.com/SiberNietzche/MED-LIVE-TRANSLATE).
+If the SHA256 checksum of the downloaded file does not match the published one, it is not installed. The check only asks GitHub
+for the latest version; no spoken text or personal information is sent.</p>`,
+    },
+    {
       id: "iletisim", baslik: "Contact",
       icerik: `
 <p>For anything about the program, you can reach us on X at <b>@seyfi_polat21</b> (x.com/seyfi_polat21).
@@ -486,7 +526,7 @@ When reporting a problem, describe what you did and what happened. Our other acc
 <p>If needed, attach <b>motor_gunluk.txt</b> and <b>kurulum_gunluk.txt</b> (they contain no spoken text) from:
 <code>%LOCALAPPDATA%\\MED LIVE TRANSLATE</code> — type it into the address bar of File Explorer and press Enter.
 On Linux: <code>~/.local/share/med-live-translate</code></p>
-<p class="kucuk-not">Models used: OpenAI Whisper (MIT), samil24 Kurmanji Whisper models, Meta NLLB-200
+<p class="kucuk-not">Models used: OpenAI Whisper (MIT), samil24 Kurmanji Whisper models, Meta Omnilingual ASR (Apache 2.0), Meta NLLB-200
 (CC-BY-NC-4.0, non-commercial use only).</p>`,
     },
   ],
@@ -533,7 +573,7 @@ ${resim("ana", "Pencereya sereke — hejmar li jêr hatine şirovekirin")}
   <li>${no(1)} <b>Zimanê axaftinê:</b> zimanê ku di vîdyoyê / civînê de tê axaftin.</li>
   <li>${no(2)} <b>⇄</b> zimanê axaftinê û zimanê binnivîsê cih diguhêre.</li>
   <li>${no(3)} <b>Zimanê binnivîsê:</b> zimanê wergerê.</li>
-  <li>${no(4)} <b>Modela Kurdî ya Mezin</b> — tenê dema Kurmancî hilbijartî be xuya dibe, bijarte ye.</li>
+  <li>${no(4)} <b>Modela Kurdî:</b> Biçûk / Navîn / Mezin (tenê dema Kurmancî hilbijartî be xuya dibe; binêre “Modelên Kurdî”).</li>
   <li>${no(5)} <b>Dest pê bike / Rawestîne</b>. Dema dixebite sor dibe û “Rawestîne” dinivîse.</li>
   <li>${no(6)} <b>Rêza rewşê:</b> dibêje bername çi dike (amade, guhdarî dike, hişyarî).</li>
   <li>${no(7)} Bişkokên bilez: <b>Xêza binnivîsê</b> (nîşan bide/veşêre), <b>Klîk derbas bibe</b>, <b>Bisekinîne</b>,
@@ -542,12 +582,13 @@ ${resim("ana", "Pencereya sereke — hejmar li jêr hatine şirovekirin")}
   <li>${no(9)} <b>Dîroka axaftinê:</b> her tiştê di vê rûniştinê de hatî gotin bi demjimêrê; hevokên ku we ji dest dane li vir bixwînin.
       Rûniştinên berê di bişkoka <b>Dîrok</b> de ne (13).</li>
   <li>${no(10)} Dîrokê <b>kopî bikin</b>, wekî <b>pelê nivîsê tomar bikin</b> (hûn peldankê hilbijêrin) an <b>paqij bikin</b>.</li>
-  <li>${no(11)} <b>Destpêk:</b> ekrana vekirî (Pêşniyar, Dîrok, Rêber, Mîheng) digire û vedigere ekrana sereke (${tus("Esc")}). Bişkoka ekrana vekirî ronîkirî xuya dike.</li>
+  <li>${no(11)} <b>Destpêk:</b> ekrana vekirî (Pêşniyar, Dîrok, Rêber, Derbar, Mîheng) digire û vedigere ekrana sereke (${tus("Esc")}). Bişkoka ekrana vekirî ronîkirî xuya dike.</li>
   <li>${no(12)} <b>Pêşniyar:</b> pakêtên zêde yên li gorî komputera we (lezkirina karta grafîkê, Kurdiya Mezin). Xala zer: pakêteke pêşniyarkirî hê nehatiye sazkirin.</li>
   <li>${no(13)} <b>Dîrok:</b> axaftinên berê vedike; bixwînin, daxin an jê bibin (binêre “Axaftinên berê”).</li>
   <li>${no(14)} <b>Rêber:</b> vê rêberê vedike (${tus("F1")}).</li>
-  <li>${no(15)} <b>Darika kontrolê:</b> darika kontrolê ya biçûk vedike / digire (${tus("Ctrl", "Alt", "M")}).</li>
-  <li>${no(16)} <b>Mîheng:</b> zimanê bernameyê, tema, xuyabûna binnivîsê, kurterê.</li>
+  <li>${no(15)} <b>Derbar:</b> guherto, nûkirin û hesabên me yên medyaya civakî. Xala zer: guhertoya nû heye (binêre “Derbar û nûkirin”).</li>
+  <li>${no(16)} <b>Darika kontrolê:</b> darika kontrolê ya biçûk vedike / digire (${tus("Ctrl", "Alt", "M")}).</li>
+  <li>${no(17)} <b>Mîheng:</b> zimanê bernameyê, tema, xuyabûna binnivîsê, kurterê.</li>
 </ol>
 <p>Pîvera dengê (xêza zirav a li ser hilbijartina zimanan) dema deng tê dilive.
 Heke nelive, bername tu dengî nabihîze (li beşa “Çareserkirina pirsgirêkan” binêrin).</p>`,
@@ -719,6 +760,25 @@ werger li ser komputera we tê kirin — ne pêwîst e hûn înternetê bigirin.
 </dl>`,
     },
     {
+      id: "hakkinda", baslik: "Derbar û nûkirin",
+      icerik: `
+<p>Bişkoka <b>Derbar</b> a li darika jorîn guhertoya bernameyê, pêşdebir, hesabên me yên medyaya civakî û nûkirinan nîşan dide.</p>
+${resim("hakkinda", "Ekrana Derbar")}
+<ol class="isaretli">
+  <li>${no(1)} <b>Guherto</b> û ravekirineke kurt.</li>
+  <li>${no(2)} <b>Me bişopînin:</b> Instagram, X, YouTube, TikTok û malpera fermî. Dema hûn bişkokê bitikînin, girêdan di gerokê de vedibe.</li>
+  <li>${no(3)} <b>Li nûkirinan bigere:</b> yekser li guhertoya herî dawî ya li ser GitHubê dinêre.</li>
+  <li>${no(4)} <b>Guhertoyên nû bi xwe kontrol bike:</b> dema vekirî be, bername piştî vebûnê û her 6 saetan carekê kontrol dike. Heke naxwazin, bigirin.</li>
+  <li>${no(5)} <b>Têkilî:</b> hesabê me yê X ji bo her tiştê derbarê bernameyê de.</li>
+</ol>
+<p>Dema guhertoyeke nû derkeve, li jor xêzek xuya dibe, li ser bişkoka <b>Derbar</b> xaleke zer dertê û carekê agahdarî tê.
+<b>Niha nû bike</b> bitikînin: guhertoya nû tê daxistin û piştrastkirin, bername tê girtin û bi guhertoya nû dîsa vedibe.
+Mîheng, dîrok û modelên we yên daxistî diparêzin.</p>
+<p class="not">Nûkirin tenê ji rûpela fermî ya GitHubê ya bernameyê (github.com/SiberNietzche/MED-LIVE-TRANSLATE) tên daxistin.
+Heke kurteya SHA256 ya pelê daxistî bi ya weşandî re li hev neyê, nayê sazkirin. Di kontrolê de tenê pirsa guhertoyê diçe GitHubê;
+nivîsa axaftinê an agahiyên kesane nayên şandin.</p>`,
+    },
+    {
       id: "iletisim", baslik: "Têkilî",
       icerik: `
 <p>Ji bo her tiştê derbarê bernameyê de, hûn dikarin li ser X bi hesabê <b>@seyfi_polat21</b> (x.com/seyfi_polat21) bi me re têkilî daynin.
@@ -726,7 +786,7 @@ Dema pirsgirêkekê radigihînin, binivîsin we çi kir û çi qewimî. Hesabên
 <p>Heke pêwîst be, pelên <b>motor_gunluk.txt</b> û <b>kurulum_gunluk.txt</b> (nivîsa axaftinê tê de tune) ji vê peldankê zêde bikin:
 <code>%LOCALAPPDATA%\\MED LIVE TRANSLATE</code> — di darika navnîşanê ya File Explorer de binivîsin û Enter bitikînin.
 Li Linuxê: <code>~/.local/share/med-live-translate</code></p>
-<p class="kucuk-not">Modelên hatine bikaranîn: OpenAI Whisper (MIT), modelên Whisper ên Kurmancî yên samil24, Meta NLLB-200
+<p class="kucuk-not">Modelên hatine bikaranîn: OpenAI Whisper (MIT), modelên Whisper ên Kurmancî yên samil24, Meta Omnilingual ASR (Apache 2.0), Meta NLLB-200
 (CC-BY-NC-4.0, tenê ji bo bikaranîna ne-bazirganî).</p>`,
     },
   ],

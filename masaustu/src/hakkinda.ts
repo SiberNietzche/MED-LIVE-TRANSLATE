@@ -128,6 +128,8 @@ async function kur() {
 }
 
 export function hakkindaDilDegisti() {
+  const s = $("hk-surum").dataset.s;
+  if (s) $("hk-surum").textContent = t("hk.surum", { s });
   if (!$("hakkinda").hidden) ciz();
   else if (durum()) $("hk-durum").textContent = durum();
   baglantilariCiz();
