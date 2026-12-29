@@ -115,11 +115,27 @@ function dilSecenekleri(sel: HTMLSelectElement, deger: string) {
   sel.value = deger;
 }
 
+let tinyVar = false;
+
+/** TinyASR (deneme): kuruluysa aç/kapat kutusu, değilse indirme önerisi. */
+async function tinySatiri() {
+  $("tiny-satiri").hidden = !tinyVar;
+  $<HTMLInputElement>("s-tiny").checked = depo.motor.tiny;
+  $("tiny-indir").hidden = true;
+  if (tinyVar || !diller.length) return;
+  const b = await invoke<{ indirme_mb: number; destek: boolean }>("tiny_bilgi").catch(() => null);
+  if (!b || !b.destek || b.indirme_mb <= 0) return;
+  $("tiny-indir-metin").textContent = t("tiny.indir", { mb: b.indirme_mb });
+  if (!kaliteliKuruluyor) $("b-tiny-indir").textContent = t("paket.indir");
+  $("tiny-indir").hidden = false;
+}
+
 function formuDoldur() {
   dilSecenekleri($("s-konusma"), depo.motor.konusma_dili);
   dilSecenekleri($("s-hedef"), depo.motor.hedef_dil);
   void kaliteSatiri();
   void hizSatiri();
+  void tinySatiri();
 }
 
 /** Ekran kartı var ama o dilin kart modeli kurulu değilse indirme önerisi.
@@ -347,11 +363,12 @@ async function omniSatiri() {
   $("omni-indir").hidden = false;
 }
 
-type PaketTuru = "kaliteli" | "hizlandirma" | "hizlandirma_kmr" | "omni";
+type PaketTuru = "kaliteli" | "hizlandirma" | "hizlandirma_kmr" | "omni" | "tiny";
 const PAKETLER: Record<PaketTuru, { dugme: string; baslik: string; komut: string; arg?: Record<string, unknown> }> = {
   // baslik: sözlük anahtarı (dil.ts)
   kaliteli: { dugme: "b-kaliteli-indir", baslik: "paket.kaliteli", komut: "kaliteli_kur" },
   omni: { dugme: "b-omni-indir", baslik: "paket.omni", komut: "omni_kur" },
+  tiny: { dugme: "b-tiny-indir", baslik: "paket.tiny", komut: "tiny_kur" },
   hizlandirma: { dugme: "b-hiz-indir", baslik: "paket.hiz", komut: "hizlandirma_kur", arg: { kmr: false } },
   hizlandirma_kmr: { dugme: "b-hiz-indir", baslik: "paket.hiz.kmr", komut: "hizlandirma_kur", arg: { kmr: true } },
 };
@@ -398,6 +415,7 @@ async function kaliteliKur(tur: PaketTuru = "kaliteli") {
   if (sonuc) {
     if (tur === "kaliteli") { depo.motor.kurmanci_kaliteli = true; depo.motor.kurmanci_omni = false; kaydet(); }
     if (tur === "omni") { depo.motor.kurmanci_omni = true; depo.motor.kurmanci_kaliteli = false; kaydet(); }
+    // tiny: kapalı gelir; kullanıcı kutuyu işaretleyince açılır
     void motoraGonder("bilgi");  // motor yeni modeli / kitaplığı görsün; ardından yeniden yüklenir
     durumYaz(() => t("paket.kuruldu", { p: t(p.baslik) }), "hazir");
   }
@@ -587,6 +605,7 @@ async function motorDinle() {
         diller = o.diller;
         kurmanciBuyukVar = o.kurmanci_buyuk === true;
         kurmanciOmniVar = o.kurmanci_omni === true;
+        tinyVar = o.tiny === true;
         gpuKart = o.gpu === true;
         gpuHazir = o.gpu_hazir === true;
         ekranKarti = typeof o.ekran_karti === "string" ? o.ekran_karti : null;
@@ -840,6 +859,14 @@ function olaylariBagla() {
     depo.motor.kurmanci_omni = secim === "orta";
     ayarDegisti();
   });
+  $("b-tiny-indir").onclick = () => void kaliteliKur("tiny");
+  $<HTMLInputElement>("s-tiny").onchange = (e) => { depo.motor.tiny = (e.target as HTMLInputElement).checked; ayarDegisti(); };
+  // isim sözlüğü: yazarken her harfte değil, yazmayı bırakınca uygulanır
+  const sz = $<HTMLTextAreaElement>("a-sozluk");
+  let szZaman: number | undefined;
+  sz.value = depo.motor.sozluk;
+  sz.oninput = () => { clearTimeout(szZaman); szZaman = window.setTimeout(() => { depo.motor.sozluk = sz.value; ayarDegisti(); }, 800); };
+  sz.onblur = () => { if (depo.motor.sozluk !== sz.value) { clearTimeout(szZaman); depo.motor.sozluk = sz.value; ayarDegisti(); } };
   $("b-omni-indir").onclick = () => void kaliteliKur("omni");
   $("b-kaliteli-indir").onclick = () => void kaliteliKur("kaliteli");
   $("b-hiz-indir").onclick = () => void kaliteliKur(depo.motor.konusma_dili === "kmr" ? "hizlandirma_kmr" : "hizlandirma");

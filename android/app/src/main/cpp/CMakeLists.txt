@@ -82,8 +82,8 @@ add_subdirectory(${ct2_SOURCE_DIR} ${CMAKE_BINARY_DIR}/ct2 EXCLUDE_FROM_ALL)
 set(SPM_ENABLE_SHARED OFF)
 set(SPM_ENABLE_TCMALLOC OFF)
 FetchContent_Declare(sentencepiece
-    URL https://codeload.github.com/google/sentencepiece/tar.gz/refs/tags/v0.2.0
-    URL_HASH SHA256=9970f0a0afee1648890293321665e5b2efa04eaec9f1671fcf8048f456f5bb86
+    URL https://codeload.github.com/google/sentencepiece/tar.gz/refs/tags/v0.2.1
+    URL_HASH SHA256=c1a59e9259c9653ad0ade653dadff074cd31f0a6ff2a11316f67bee4189a8f1b
     SOURCE_SUBDIR yok)
 FetchContent_MakeAvailable(sentencepiece)
 add_subdirectory(${sentencepiece_SOURCE_DIR} ${CMAKE_BINARY_DIR}/sentencepiece EXCLUDE_FROM_ALL)

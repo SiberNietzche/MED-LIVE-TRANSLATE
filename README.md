@@ -16,6 +16,7 @@ dinler, konuşmayı **yazıya döker**, seçtiğiniz dile **çevirir** ve ekran�
 - **Kurmancî için özel modeller:** Kürtçe Küçük (hızlı), Orta (Meta Omnilingual) ve Büyük (daha doğru) + yazım düzeltme.
 - **Gizlilik:** ses kaydedilmez ve gönderilmez; konuşma cihazınızda yazıya dökülür. İsterseniz çeviri de
   **çevrimdışı** yapılır. Hesap yok, reklam yok, kullanım istatistiği yok.
+- **Özel isim sözlüğü** (Hewlêr = Erbil) ve konuşma geçmişini **SRT** video altyazısı olarak indirme.
 - Diğer uygulamaların üstünde duran **altyazı şeridi** ve toplantı sırasında **küçük kontrol çubuğu**.
 - Ekran kartı gerekmez; varsa (NVIDIA, AMD, Intel, Apple) program bunu fark edip hızlandırma önerir.
 - Türkçe, English ve Kurmancî arayüz; uygulama içinde görselli kullanım kılavuzu.
@@ -75,6 +76,7 @@ Kısaca: **ses cihazdan çıkmaz**; çevrimiçi çeviride yalnızca yazıya dök
 | `canli_altyazi/` | Python konuşma motoru (faster-whisper / CTranslate2, whisper.cpp sunucusu, çeviri, Kurmancî yazım düzeltme) |
 | `masaustu/` | Masaüstü arayüzü (Tauri 2 + TypeScript); `src-tauri/` Rust tarafı, `kurulum/*.json` indirilecek bileşen listeleri |
 | `android/` | Android uygulaması (Kotlin + whisper.cpp / CTranslate2 / sherpa-onnx JNI) |
+| `tinyasr/` | İsteğe bağlı TinyASR yardımcı süreci (Rust, yalnız Windows) — **GPL-3.0-or-later**, kendi `LICENSE` dosyasıyla |
 | `macos/` | macOS ses yakalayıcı (ScreenCaptureKit, Swift) ve otomatik deneme betikleri |
 | `.github/workflows/` | macOS universal derleme ve gerçek Mac'te deneme |
 
@@ -84,6 +86,9 @@ cd masaustu
 npm ci
 npx tauri build
 ```
+Windows'ta önce `tinyasr` klasöründe `cargo build --release` çalıştırıp `target/release/tinyasr-sunucu.exe` dosyasını
+`tinyasr/` klasörüne kopyalayın.
+
 Program motoru (Python) ve modelleri ilk açılışta kendisi kurar; geliştirme için `requirements.txt`.
 
 **Android** (JDK 17+, Android SDK 35, NDK 29, CMake):
@@ -97,7 +102,8 @@ cd android
 
 ## Lisans
 
-Kaynak kod **MIT** lisanslıdır — [LICENSE](LICENSE). Modeller ve veriler kendi lisanslarını taşır —
+Kaynak kod **MIT** lisanslıdır — [LICENSE](LICENSE). `tinyasr/` klasörü ayrı bir programdır ve
+**GPL-3.0-or-later** lisanslıdır — [tinyasr/LICENSE](tinyasr/LICENSE). Modeller ve veriler kendi lisanslarını taşır —
 [UCUNCU_TARAF_LISANSLARI.md](UCUNCU_TARAF_LISANSLARI.md). Çevrimdışı çeviri modeli (NLLB-200) **ticari olmayan**
 kullanım lisanslıdır.
 
@@ -125,5 +131,5 @@ Languages: **Kurmanji (Kurdish), Turkish, English, Arabic** — any of them into
   Google Translate; offline translation sends nothing. See [GIZLILIK.md](GIZLILIK.md).
 - **Updates:** the app checks this repository's latest release on start and every 6 hours and can update itself
   (verified with `SHA256SUMS.txt`).
-- **License:** source code MIT; models and data keep their own licenses (the offline NLLB-200 model is
+- **License:** source code MIT (the separate helper in `tinyasr/` is GPL-3.0-or-later); models and data keep their own licenses (the offline NLLB-200 model is
   non-commercial). Contact: X [@seyfi_polat21](https://x.com/seyfi_polat21).

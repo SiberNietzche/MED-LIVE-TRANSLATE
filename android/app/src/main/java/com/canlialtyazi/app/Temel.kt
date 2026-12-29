@@ -126,6 +126,10 @@ class Ayarlar(context: Context) {
     var kurmanciOrta: Boolean
         get() = p.getBoolean("kurmanci_orta", false)
         set(v) = p.edit().putBoolean("kurmanci_orta", v).apply()
+    /** Özel isim sözlüğü: satır başına "söylenen = çeviride" (bkz. Sozluk). */
+    var sozluk: String
+        get() = p.getString("sozluk", "")!!
+        set(v) = p.edit().putString("sozluk", v).apply()
     var seritAcik: Boolean
         get() = p.getBoolean("serit_acik", true)
         set(v) = p.edit().putBoolean("serit_acik", v).apply()

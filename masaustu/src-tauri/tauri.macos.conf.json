@@ -3,6 +3,8 @@
     "targets": ["app", "dmg"],
     "resources": {
       "../../whisper/*": null,
+      "../../tinyasr/tinyasr-sunucu.exe": null,
+      "../../tinyasr/LICENSE": null,
       "kurulum/vcrt/*": null,
       "../../macos/derleme/whisper-server": "whisper/whisper-server",
       "../../macos/derleme/ses_yakala": "macos/ses_yakala"

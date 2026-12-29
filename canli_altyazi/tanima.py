@@ -15,6 +15,7 @@ import unicodedata
 
 import numpy as np
 
+from . import tiny
 from .diller import KOD_ILE, tekrar_temizle
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -140,7 +141,47 @@ class Tanima:
         self._kart = None                  # ekran_karti.EkranKarti
         self._kart_bozuk: set[str] = set()  # bu oturumda kartta çalışmayan modeller
         self._omni = None                  # sherpa_onnx.OfflineRecognizer (Kürtçe Orta)
+        self._tiny: tiny.Tiny | None = None  # TinyASR yardımcı süreci (deneme)
+        self._tiny_bozuk: set[str] = set()   # bu oturumda TinyASR'nin çalışmadığı diller
+        self.kelimeler: tuple[str, ...] = ()  # isim sözlüğü: TinyASR bunları tanımaya yatkınlaştırılır
         self._yedek = None                 # Kürtçe Orta'nın Latin dışı yazdığı parçalar için Kürtçe Küçük (işlemci)
+
+    def _tiny_mi(self, dil: str, istendi: bool) -> bool:
+        return istendi and dil not in self._tiny_bozuk and tiny.var(dil)
+
+    def _tiny_hazirla(self, dil: str) -> bool:
+        """TinyASR'yi başlatır; olmazsa False (çağıran taraf seçili diğer modele döner)."""
+        with self._kilit:
+            try:
+                if self._tiny is None:
+                    self._tiny = tiny.Tiny()
+                    atexit.register(self._tiny.kapat)
+                if self._tiny.calisiyor(dil):
+                    return True  # boş cümleler için yüklenmiş diğer model varsa bellekte kalsın
+                self._tiny.baslat(dil, _is_parcacigi())
+            except Exception as e:
+                self._tiny_hata(dil, e)
+                return False
+            # diğer modeli bırak; TinyASR bir cümleyi boş bırakırsa yeniden yüklenir
+            self._model = self._klasor = self._omni = self._yedek = None
+            self.cihaz = "cpu"
+            if self._kart is not None:
+                self._kart.kapat()
+            return True
+
+    def _tiny_hata(self, dil: str, e: Exception) -> None:
+        print(f"TinyASR kullanılamadı, diğer modele geçiliyor: {e}", file=sys.stderr, flush=True)
+        self._tiny_bozuk.add(dil)
+        if self._tiny is not None:
+            self._tiny.kapat()
+
+    def _tiny_coz(self, ses: np.ndarray, dil: str) -> str | None:
+        with self._kilit:
+            try:
+                return tekrar_temizle(self._tiny.coz(ses, self.kelimeler).strip())
+            except Exception as e:
+                self._tiny_hata(dil, e)
+                return None
 
     def _omni_hazirla(self) -> None:
         with self._kilit:
@@ -203,7 +244,12 @@ class Tanima:
         yol = ekran_karti.model_yolu(dil, kaliteli)
         return bool(yol) and yol not in self._kart_bozuk and ekran_karti.kullanilabilir()
 
-    def hazirla(self, dil: str, kaliteli: bool = False, omni: bool = False) -> None:
+    def hazirla(self, dil: str, kaliteli: bool = False, omni: bool = False, tiny_ile: bool = False,
+                tiny_kalsin: bool = False) -> None:
+        if self._tiny_mi(dil, tiny_ile) and self._tiny_hazirla(dil):
+            return
+        if self._tiny is not None and not tiny_kalsin:
+            self._tiny.kapat()
         if _omni_mu(dil, omni):
             self._omni_hazirla()
             return
@@ -266,12 +312,28 @@ class Tanima:
                 self._klasor, self.cihaz = None, "cpu"
                 return None
 
-    def coz(self, ses: np.ndarray, dil: str, kaliteli: bool = False, omni: bool = False) -> str:
+    def coz(self, ses: np.ndarray, dil: str, kaliteli: bool = False, omni: bool = False,
+            tiny_ile: bool = False) -> str:
+        if self._tiny_mi(dil, tiny_ile) and self._tiny_hazirla(dil):
+            sonuc = self._tiny_coz(ses, dil)
+            if sonuc:
+                return sonuc
+            if sonuc is not None:
+                # boş (çoğunlukla gürültülü ses): seçili diğer modele sorulur; TinyASR açık kalır
+                try:
+                    return self._diger_coz(ses, dil, kaliteli, omni, tiny_kalsin=True)
+                except Exception as e:
+                    print(f"TinyASR'nin boş bıraktığı cümle diğer modelle çözülemedi: {e}", file=sys.stderr, flush=True)
+                    return ""
+            # hata verdi: bu parça aşağıda diğer modelle çözülür, kaybolmaz
+        return self._diger_coz(ses, dil, kaliteli, omni)
+
+    def _diger_coz(self, ses: np.ndarray, dil: str, kaliteli: bool, omni: bool, tiny_kalsin: bool = False) -> str:
         if _omni_mu(dil, omni):
-            self.hazirla(dil, kaliteli, omni)
+            self.hazirla(dil, kaliteli, omni, tiny_kalsin=tiny_kalsin)
             return self._omni_coz(ses)
         for _ in range(3):
-            self.hazirla(dil, kaliteli)
+            self.hazirla(dil, kaliteli, tiny_kalsin=tiny_kalsin)
             if self.cihaz != "vulkan":
                 break
             sonuc = self._kartta_coz(ses, dil, kaliteli)

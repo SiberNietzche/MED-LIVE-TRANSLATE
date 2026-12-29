@@ -91,6 +91,14 @@
               <button class="kucuk-dugme" id="b-omni-indir"></button>
             </div>
           </div>
+          <div class="kalite" id="tiny-satiri" hidden>
+            <label class="secenek"><input type="checkbox" id="s-tiny" /><span data-t="tiny.kullan"></span></label>
+            <div class="kmr-not" data-t="tiny.not"></div>
+          </div>
+          <div class="kalite-indir" id="tiny-indir" hidden>
+            <span id="tiny-indir-metin"></span>
+            <button class="kucuk-dugme" id="b-tiny-indir"></button>
+          </div>
           <div class="kalite-indir" id="hiz-indir" hidden>
             <span id="hiz-indir-metin"></span>
             <button class="kucuk-dugme" id="b-hiz-indir"></button>
@@ -231,6 +239,8 @@
           <div class="gp-icerik-ust" id="gp-icerik-ust" hidden>
             <div><b id="gp-secili"></b><span id="gp-secili-alt"></span></div>
             <button class="hap" id="gp-indir"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg><span data-t="gp.indir"></span></button>
+            <button class="hap" id="gp-srt" data-t-title="gp.srt.t"><span data-t="gp.srt"></span></button>
+            <button class="hap" id="gp-srt-o" data-t-title="gp.srt.o.t"><span data-t="gp.srt.o"></span></button>
             <button class="hap tehlikeli" id="gp-sil"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span data-t="gp.sil"></span></button>
           </div>
           <div class="gecmis-liste" id="gp-kayitlar"></div>
@@ -265,6 +275,10 @@
       <label class="kaydirici"><span data-t="a.satir"></span><input type="range" id="r-satir" min="1" max="4" step="1" /><b id="v-satir"></b></label>
       <label class="kaydirici"><span data-t="a.opaklik"></span><input type="range" id="r-opaklik" min="0.2" max="1" step="0.02" /><b id="v-opaklik"></b></label>
       <label class="secenek"><input type="checkbox" id="a-orijinal" /><span data-t="a.orijinal"></span></label>
+
+      <h3 data-t="a.sozluk"></h3>
+      <textarea class="sozluk" id="a-sozluk" rows="5" maxlength="20000" spellcheck="false" placeholder="Hewlêr = Erbil&#10;Seyfi Polat"></textarea>
+      <p class="ayar-not" data-t="a.sozluk.aciklama"></p>
 
       <h3 data-t="a.gecmis"></h3>
       <label class="secenek"><input type="checkbox" id="a-gecmis" /><span data-t="a.gecmis.kaydet"></span></label>

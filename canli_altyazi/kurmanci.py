@@ -71,8 +71,10 @@ def _en_yakin(w: str, s: dict[str, int]) -> str | None:
     return en
 
 
-def duzelt(metin: str) -> str:
+def duzelt(metin: str, koru: set[str] | frozenset[str] = frozenset()) -> str:
+    """koru: kullanıcının isim sözlüğündeki kelimeler; bunlara dokunulmaz."""
     s = _yukle()
+    koru = {kucuk(k) for k in koru}
     if not s or not metin:
         return metin
     t = _PARCA.findall(metin)
@@ -82,6 +84,9 @@ def duzelt(metin: str) -> str:
         a, ara, b = t[i], t[i + 1], t[i + 2]
         if ara == " " and a.isalpha() and b.isalpha():
             ka, kb = kucuk(a), kucuk(b)
+            if ka in koru or kb in koru:
+                i += 1
+                continue
             if (ka not in s or kb not in s) and (ka + kb) in s:
                 t[i:i + 3] = [a + kb]
                 continue
@@ -91,7 +96,7 @@ def duzelt(metin: str) -> str:
         if len(w) < 3 or not w.isalpha():
             continue
         k = kucuk(w)
-        if k in s:
+        if k in s or k in koru:
             continue
         y = _en_yakin(k, s)
         if y:

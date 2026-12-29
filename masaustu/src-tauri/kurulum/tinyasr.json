@@ -1,0 +1,45 @@
+{
+ "surum": 1,
+ "dosyalar": [
+  {
+   "tur": "model",
+   "ad": "modeller/tinyasr/ku.tzf.gz",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/39021c5372df3d311c9968583c60331e03ab097b/models/ku.tzf.gz",
+   "boyut": 36787172,
+   "sha256": "9036cad19914bbdef6e57e75632c397bfea8a38fa2c247ac07098deb73e4b04a",
+   "aciklama": "TinyASR Kürtçe"
+  },
+  {
+   "tur": "model",
+   "ad": "modeller/tinyasr/tr-az.tzf.gz",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/39021c5372df3d311c9968583c60331e03ab097b/models/tr-az.tzf.gz",
+   "boyut": 31313514,
+   "sha256": "84120b4649fa4d0d44888ef149d03cac9e4cdfd895d3dd17739f07cc63c85f67",
+   "aciklama": "TinyASR Türkçe"
+  },
+  {
+   "tur": "model",
+   "ad": "modeller/tinyasr/en-es-it-pt.tzf.gz",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/39021c5372df3d311c9968583c60331e03ab097b/models/en-es-it-pt.tzf.gz",
+   "boyut": 32201841,
+   "sha256": "7f2dcfcf16abd076769291aff538afa48ae08697c1ec69b90c7b9896f28b2e20",
+   "aciklama": "TinyASR İngilizce"
+  },
+  {
+   "tur": "model",
+   "ad": "modeller/tinyasr/ar.tzf.gz",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/39021c5372df3d311c9968583c60331e03ab097b/models/ar.tzf.gz",
+   "boyut": 31288207,
+   "sha256": "5fe1ead077de58c3ad899b9ca8f25bf64797872ca8f8a380d41a8ed927e8cbb4",
+   "aciklama": "TinyASR Arapça"
+  },
+  {
+   "tur": "model",
+   "ad": "modeller/tinyasr/silero_vad.onnx.gz",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/39021c5372df3d311c9968583c60331e03ab097b/models/silero_vad.onnx.gz",
+   "boyut": 1936861,
+   "sha256": "4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13",
+   "aciklama": "TinyASR ses algılama"
+  }
+ ]
+}

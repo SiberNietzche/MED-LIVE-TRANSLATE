@@ -8,6 +8,8 @@ node_modules/
 /masaustu/src-tauri/gen/
 /macos/derleme/
 /whisper/
+/tinyasr/target/
+/tinyasr/*.exe
 /modeller/
 .gradle/
 .kotlin/

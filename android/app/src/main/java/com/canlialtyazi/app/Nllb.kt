@@ -50,7 +50,7 @@ object Nllb {
         val t0 = System.currentTimeMillis()
         val sonuc = cevir(tutamac, cumleler.map { it.toByteArray(Charsets.UTF_8) }.toTypedArray(),
             Diller.bul(kaynak).nllb, Diller.bul(hedef).nllb) ?: return null
-        Log.i(ETIKET, "çeviri ${System.currentTimeMillis() - t0} ms (${cumleler.size} cümle)")
+        Log.i(ETIKET, "çeviri ${System.currentTimeMillis() - t0} ms (${cumleler.size} cümle, ${metin.length} harf → ${sonuc.sumOf { it.size }} bayt)")
         return sonuc.map { String(it, Charsets.UTF_8).trim() }.filter { it.isNotEmpty() }.joinToString(" ").ifEmpty { null }
     }
 

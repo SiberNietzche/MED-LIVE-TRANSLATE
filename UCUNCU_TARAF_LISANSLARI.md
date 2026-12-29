@@ -15,6 +15,7 @@ Models are not bundled; they are downloaded on first start or on demand.
 | Kurmancî Whisper small / large | samil24/whisper-small-kurmanji-v10, samil24/whisper-large-kurmanji-v1 | Apache-2.0 |
 | Omnilingual ASR 1B CTC (Kürtçe Orta) | Meta · k2-fsa/sherpa-onnx sürümleri | Apache-2.0 |
 | NLLB-200 distilled 600M (çevrimdışı çeviri / offline translation) | Meta · facebook/nllb-200-distilled-600M | **CC-BY-NC-4.0 — yalnızca ticari olmayan kullanım / non-commercial use only** |
+| TinyASR modelleri (isteğe bağlı, yalnız Windows / optional, Windows only) | dkaraush/tinyasr (`39021c5`) | **GPL-3.0-or-later** |
 | Silero VAD v5.1.2 | snakers4/silero-vad (ggml dönüşümü) | MIT |
 
 Dönüştürülmüş kopyalar / converted copies: https://huggingface.co/Seyfipolat/med-live-translate-modeller
@@ -29,6 +30,7 @@ Dönüştürülmüş kopyalar / converted copies: https://huggingface.co/Seyfipo
 |---|---|
 | whisper.cpp / ggml (masaüstü ekran kartı sunucusu, Android) | MIT |
 | CTranslate2, faster-whisper | MIT |
+| TinyASR (`tinyasr/`; ayrı süreç olarak çalışır / runs as a separate process) | **GPL-3.0-or-later** (`tinyasr/LICENSE`) |
 | SentencePiece | Apache-2.0 |
 | sherpa-onnx 2.0.3 (`android/app/libs/sherpa-onnx-2.0.3.aar`, PyPI) | Apache-2.0 |
 | ONNX Runtime | MIT |

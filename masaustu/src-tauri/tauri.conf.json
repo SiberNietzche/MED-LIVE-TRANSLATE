@@ -2,7 +2,7 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "MED LIVE TRANSLATE",
   "mainBinaryName": "MED LIVE TRANSLATE",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "identifier": "com.canlialtyazi.app",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -81,7 +81,9 @@
       "../../canli_altyazi/*.py": "canli_altyazi/",
       "../../canli_altyazi/*.txt": "canli_altyazi/",
       "kurulum/vcrt/*": "kurulum/vcrt/",
-      "../../whisper/*": "whisper/"
+      "../../whisper/*": "whisper/",
+      "../../tinyasr/tinyasr-sunucu.exe": "tinyasr/tinyasr-sunucu.exe",
+      "../../tinyasr/LICENSE": "tinyasr/LICENSE"
     },
     "windows": {
       "nsis": {

@@ -32,7 +32,10 @@ fun seviyeAyarla(ses: FloatArray) {
  * Bir bölüm, konuşmadan sonra yeterli sessizlik gelince ya da en uzun süreye ulaşınca kapanır;
  * sınırda en sessiz yerden bölünür, kalan kısım sonraki bölüme geçer (kelime ortasından kesmesin).
  */
-class Bolucu(private val kmr: Boolean, private val bolumHazir: (FloatArray) -> Unit) {
+class Bolucu(private val kmr: Boolean, private val bolumHazir: (Bolum) -> Unit) {
+    /** Konuşma parçası; bas / bit: konuşmanın saati (ms, SRT için). */
+    class Bolum(val ses: FloatArray, val bas: Long, val bit: Long)
+
     private val cerceve = 480                                   // 30 ms
     // telefonda gecikme için daha kısa bölümler (masaüstünde 0,8 / 0,7 sn ve 12-20 sn)
     private val sessizlikSiniri = if (kmr) 0.65 else 0.55      // sn
@@ -97,6 +100,8 @@ class Bolucu(private val kmr: Boolean, private val bolumHazir: (FloatArray) -> U
     }
 
     private fun kapat(son: Int) {
+        val simdi = System.currentTimeMillis()
+        val sessiz = if (son == bolum.size) sessizArt else 0  // sondaki sessizlik altyazı süresine sayılmaz
         val parcalar = bolum.subList(0, son).toList()
         val kalan = bolum.subList(son, bolum.size).toList()
         val kalanE = enerjiler.subList(son, enerjiler.size).toList()
@@ -106,7 +111,8 @@ class Bolucu(private val kmr: Boolean, private val bolumHazir: (FloatArray) -> U
         if (parcalar.size * cerceve / ORNEKLEME.toDouble() < enKisa) return
         val ses = FloatArray(parcalar.size * cerceve)
         parcalar.forEachIndexed { k, p -> System.arraycopy(p, 0, ses, k * cerceve, cerceve) }
-        bolumHazir(ses)
+        val bas = simdi - (parcalar.size + kalan.size) * 30L
+        bolumHazir(Bolum(ses, bas, bas + maxOf(1, parcalar.size - sessiz) * 30L))
     }
 
     fun sifirla() { bolum.clear(); enerjiler.clear(); onceki.clear(); konusuyor = false; bekleyenN = 0 }
@@ -124,6 +130,17 @@ object Temizle {
     private const val NOKTALAMA = ".,;:!?…\"'“”‘’«»()[]-–—،؛؟"
 
     fun uydurmaMi(metin: String) = HALUSINASYON.containsMatchIn(metin.trim())
+
+    /**
+     * Metni konuşma süresine göre sınırlar: en hızlı konuşma ~20 harf/sn; daha uzunu modelin tekrar / sayı
+     * döngüsüdür (6 sn sese 438 harf görüldü) ve çevrimdışı çeviriyi kilitler. Döngü sonda olduğundan baş korunur.
+     */
+    fun sureyeGore(metin: String, saniye: Double): String {
+        val sinir = (saniye * 25).toInt() + 20
+        if (metin.length <= sinir) return metin
+        val bosluk = metin.lastIndexOf(' ', sinir)  // kelime ortasından kesme
+        return metin.substring(0, if (bosluk > sinir / 2) bosluk else sinir).trimEnd()
+    }
 
     fun tekrar(metin: String, enUzunBirim: Int = 8): String {
         var kelimeler = metin.split(Regex("\\s+")).filter { it.isNotEmpty() }

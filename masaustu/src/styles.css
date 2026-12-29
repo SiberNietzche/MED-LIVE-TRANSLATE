@@ -175,6 +175,7 @@ select option { background: var(--arka); color: var(--metin); }
   cursor: pointer; color: #fff; background: linear-gradient(135deg, var(--vurgu), var(--vurgu2)); }
 
 /* ----- ilk kurulum ----- */
+textarea.sozluk { width: 100%; box-sizing: border-box; resize: vertical; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--kenar); background: var(--panel); color: var(--metin); font: inherit; line-height: 1.5; }
 [hidden] { display: none !important; }
 .kurulum { position: fixed; inset: 56px 0 0; z-index: 7; display: grid; place-items: center; background: var(--arka);
   transition: opacity .8s; }

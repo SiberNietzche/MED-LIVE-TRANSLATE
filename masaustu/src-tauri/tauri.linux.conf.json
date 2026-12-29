@@ -4,6 +4,8 @@
     "targets": ["deb", "appimage"],
     "resources": {
       "../../whisper/*": null,
+      "../../tinyasr/tinyasr-sunucu.exe": null,
+      "../../tinyasr/LICENSE": null,
       "kurulum/vcrt/*": null,
       "../../whisper-linux/whisper-server": "whisper/whisper-server"
     },

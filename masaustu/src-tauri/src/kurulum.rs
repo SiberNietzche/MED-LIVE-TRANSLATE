@@ -95,6 +95,14 @@ const OMNI: Paket = Paket {
     ct2: "",
     donustur_mesaj: "",
 };
+/// Deneme: TinyASR dil paketleri (GPL-3.0; yardımcı program setup ile gelir).
+const TINY: Paket = Paket {
+    liste: include_str!("../kurulum/tinyasr.json"),
+    tamam: "tinyasr_tamam.txt",
+    ham: "",
+    ct2: "",
+    donustur_mesaj: "",
+};
 /// İndirmeler toplam ilerlemenin bu kadarı; kalan kısım dönüştürme ve denetim.
 const INDIRME_PAYI: f64 = 92.0;
 
@@ -253,14 +261,23 @@ os.replace(gecici, hedef)
 
 /// Hızlandırma paketinin bu bilgisayar için kalan indirme boyutu (MB).
 pub fn hizlandirma_bilgi(kok: &Path, kmr: bool) -> serde_json::Value {
-    let mb: u64 = liste(if kmr { &HIZLANDIRMA_KMR } else { &HIZLANDIRMA })
+    json!({"indirme_mb": eksik_mb(kok, if kmr { &HIZLANDIRMA_KMR } else { &HIZLANDIRMA })})
+}
+
+/// TinyASR dil paketlerinin kalan boyutu; yardımcı program yoksa (şimdilik yalnız Windows'ta var) önerilmez.
+pub fn tiny_bilgi(kok: &Path) -> serde_json::Value {
+    let destek = cfg!(windows) && kok.join("tinyasr").join("tinyasr-sunucu.exe").is_file();
+    json!({"indirme_mb": eksik_mb(kok, &TINY), "destek": destek})
+}
+
+fn eksik_mb(kok: &Path, p: &Paket) -> u64 {
+    liste(p)
         .dosyalar
         .iter()
         .filter(|d| fs::metadata(kok.join(&d.ad)).map(|m| m.len() != d.boyut).unwrap_or(true))
         .map(|d| d.boyut)
         .sum::<u64>()
-        / 1_000_000;
-    json!({"indirme_mb": mb})
+        / 1_000_000
 }
 
 // ---------------------------------------------------------------- ilerleme bildirimi
@@ -766,6 +783,11 @@ pub fn kaliteli_baslat(app: AppHandle, kok: PathBuf) {
 /// İsteğe bağlı Kürtçe Orta (Omnilingual) paketini kurar.
 pub fn omni_baslat(app: AppHandle, kok: PathBuf) {
     arka_planda(app, kok, &OMNI);
+}
+
+/// TinyASR dil paketlerini kurar.
+pub fn tiny_baslat(app: AppHandle, kok: PathBuf) {
+    arka_planda(app, kok, &TINY);
 }
 
 /// İsteğe bağlı ekran kartı hızlandırma paketini kurar.

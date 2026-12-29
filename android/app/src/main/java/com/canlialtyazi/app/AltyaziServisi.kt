@@ -29,7 +29,9 @@ import java.util.concurrent.TimeUnit
 
 /** Servis ile ekranlar (uygulama, kontrol çubuğu) arasındaki olaylar. Ekran açılınca son durumu alır. */
 object Canli {
-    data class Satir(val zaman: Long, val dil: String, val hedef: String, val orijinal: String, val ceviri: String?)
+    data class Satir(val zaman: Long, val dil: String, val hedef: String, val orijinal: String, val ceviri: String?,
+        /** Konuşmanın başı / sonu ve Başlat'a basılan an (ms): SRT dışa aktarma için. */
+        val bas: Long = zaman, val bit: Long = zaman, val oturum: Long = zaman)
 
     interface Dinleyici {
         fun durum(metin: String, calisiyor: Boolean) {}
@@ -106,8 +108,9 @@ class AltyaziServisi : Service() {
     // görüşme sırasında Android mikrofonu bize sessiz verebilir (bkz. AltyaziErisilebilirlik)
     private var kayitIzleyici: AudioManager.AudioRecordingCallback? = null
     private var susturuldu = false
-    @Volatile private var kuyruk = LinkedBlockingDeque<FloatArray>()
+    @Volatile private var kuyruk = LinkedBlockingDeque<Bolucu.Bolum>()
     private var okuyucu: Thread? = null
+    @Volatile private var oturum = 0L  // Başlat'a basılan an
     private val cevirmenIs = Executors.newSingleThreadExecutor()
     private val cevirmen = Cevirmen(this)
     private var serit: Serit? = null
@@ -180,6 +183,7 @@ class AltyaziServisi : Service() {
             return
         }
         duraklat = false
+        oturum = System.currentTimeMillis()
         Canli.duraklama(false)
         val r = kayit!!
         if (kaynak != Kaynak.MEDYA) susturmaIzle(r)
@@ -193,7 +197,7 @@ class AltyaziServisi : Service() {
         val t = ++tur
         val konusma = ayarlar.konusma
         val hedef = ayarlar.hedef
-        val q = LinkedBlockingDeque<FloatArray>()
+        val q = LinkedBlockingDeque<Bolucu.Bolum>()
         kuyruk = q
         bolucu = Bolucu(konusma == "kmr") { bolum -> kuyrugaEkle(q, bolum) }
         Thread({ coz(konusma, hedef, q, t) }, "cozucu").start()
@@ -368,14 +372,14 @@ class AltyaziServisi : Service() {
         }
     }
 
-    private fun kuyrugaEkle(q: LinkedBlockingDeque<FloatArray>, bolum: FloatArray) {
+    private fun kuyrugaEkle(q: LinkedBlockingDeque<Bolucu.Bolum>, bolum: Bolucu.Bolum) {
         q.addLast(bolum)
-        while (q.sumOf { it.size } / ORNEKLEME.toDouble() > KUYRUK_SN && q.size > 1) q.pollFirst()
+        while (q.sumOf { it.ses.size } / ORNEKLEME.toDouble() > KUYRUK_SN && q.size > 1) q.pollFirst()
     }
 
     private fun suruyor(t: Int) = dinliyor && tur == t
 
-    private fun coz(konusma: String, hedef: String, q: LinkedBlockingDeque<FloatArray>, t: Int) {
+    private fun coz(konusma: String, hedef: String, q: LinkedBlockingDeque<Bolucu.Bolum>, t: Int) {
         Canli.durum(Metinler.t("durum.yukleniyor"), true)
         Whisper.arkaUclariYukle(applicationInfo.nativeLibraryDir)
         val model = Modeller.dilIcin(konusma)
@@ -391,6 +395,7 @@ class AltyaziServisi : Service() {
         Log.i(ETIKET, "iş parçacığı: $isParcacigi, konuşma algılayıcı: ${vad.isNotEmpty()}")
         Canli.durum(Metinler.t(if (duraklat) "durum.duraklatildi" else "durum.dinleniyor"), true)
         val dil = Diller.bul(konusma)
+        val basladi = oturum
         // telefonun hızına göre kademe (hatırlanır): 2 = hafif — daha dar pencere, daha kısa parçalar
         var kademe = ayarlar.hizKademesi
         bolucu?.enUzun = if (kademe == 2) 7.0 else 9.0
@@ -398,15 +403,18 @@ class AltyaziServisi : Service() {
         var rahat = 0                       // art arda rahat geçen parça sayısı
         // çevrimdışı çeviri: model indirilmişse ve açıksa hiçbir metin internete gitmez; ilk cümle beklemesin diye önceden yüklenir
         val yalnizYerel = ayarlar.cevrimdisi && Nllb.hazir(this)
-        if (yalnizYerel && hedef != konusma) cevirmenIs.execute { Nllb.hazirla(this) }
+        if (yalnizYerel && hedef != konusma) cevirmenIs.execute { if (suruyor(t)) Nllb.hazirla(this) }
         val kurmanci = konusma == "kmr"
         if (kurmanci) Kurmanci.hazirla(this)  // yazım düzeltme sözlüğü
         // Kürtçe Orta (Omnilingual): seçiliyse ve indirilmişse; yüklenemezse Kürtçe Küçük ile sürer
         val orta = kurmanci && ayarlar.kurmanciOrta && Modeller.omniHazir(this) && Omni.hazirla(this, isParcacigi)
         Log.i(ETIKET, "Kürtçe Orta: $orta")
+        var sozlukMetni = ayarlar.sozluk
+        var sozluk = Sozluk(sozlukMetni)
         try {
             while (suruyor(t)) {
-                val bolum = q.pollFirst(300, TimeUnit.MILLISECONDS) ?: continue
+                val parca = q.pollFirst(300, TimeUnit.MILLISECONDS) ?: continue
+                val bolum = parca.ses
                 seviyeAyarla(bolum)
                 val saniye = bolum.size / ORNEKLEME.toDouble()
                 val pencere = Whisper.pencere(bolum.size, if (kademe == 2) 0.5 else 1.0)
@@ -417,7 +425,7 @@ class AltyaziServisi : Service() {
                     Omni.buyukBasla(if (!yedek) m else Omni.ayikla(Whisper.coz(tutamac, bolum, dil.whisper, isParcacigi, vad, pencere).trim()).first)
                 }
                 val gecen = (SystemClock.elapsedRealtime() - t0) / 1000.0
-                Log.i(ETIKET, "çözme ${"%.2f".format(gecen)} sn (${"%.1f".format(saniye)} sn ses, pencere $pencere, kademe $kademe)")
+                Log.i(ETIKET, "çözme ${"%.2f".format(gecen)} sn (${"%.1f".format(saniye)} sn ses, pencere $pencere, kademe $kademe, ${metin.length} harf)")
                 // kendiliğinden ayar: telefon konuşmaya yetişemiyorsa (oran > 0,9) hafif kademeye geç;
                 // uzun süre rahatsa (oran < 0,45) normale dön. Sıradaki parça da sayılır (birikme).
                 oranlar.addLast(gecen / maxOf(saniye, 1.0)); if (oranlar.size > 4) oranlar.removeFirst()
@@ -433,11 +441,18 @@ class AltyaziServisi : Service() {
                     }
                 }
                 metin = Temizle.tekrar(metin)
-                if (kurmanci) metin = Kurmanci.duzelt(this, metin)  // sözlükte olmayan kelimeleri düzelt
+                val tamUzunluk = metin.length
+                metin = Temizle.sureyeGore(metin, saniye)
+                if (metin.length < tamUzunluk) Log.i(ETIKET, "süreye göre kısaltıldı: $tamUzunluk → ${metin.length} harf")
+                // sözlük dinlerken de değiştirilebilir
+                ayarlar.sozluk.let { if (it != sozlukMetni) { sozlukMetni = it; sozluk = Sozluk(it) } }
+                val s0 = sozluk
+                if (kurmanci) metin = Kurmanci.duzelt(this, metin, s0.koru)  // sözlükte olmayan kelimeleri düzelt
                 if (metin.isEmpty() || Temizle.uydurmaMi(metin) || !suruyor(t)) continue
                 val zaman = System.currentTimeMillis()
                 cevirmenIs.execute {
-                    val ceviri = if (hedef == konusma) metin else cevirmen.cevir(metin, konusma, hedef, yalnizYerel)
+                    if (!suruyor(t)) return@execute  // Durdur'a basıldı / dil değişti: kuyrukta kalan çevrilmesin
+                    val ceviri = if (hedef == konusma) metin else cevirmen.cevir(s0.uygula(metin, konusma), konusma, hedef, yalnizYerel)
                     if (!suruyor(t)) return@execute
                     val uyarilar = listOf(Metinler.t("durum.cevirisiz"), Metinler.t("durum.yerel"))
                     when {
@@ -446,7 +461,7 @@ class AltyaziServisi : Service() {
                         hedef != konusma && cevirmen.sonKaynak == "yerel" && !yalnizYerel -> Canli.durum(uyarilar[1], true)
                         Canli.sonDurum in uyarilar -> Canli.durum(Metinler.t("durum.dinleniyor"), true)
                     }
-                    val s = Canli.Satir(zaman, konusma, hedef, metin, ceviri)
+                    val s = Canli.Satir(zaman, konusma, hedef, metin, ceviri, parca.bas, parca.bit, basladi)
                     Canli.altyazi(s)
                     serit?.yaz(s)
                 }

@@ -103,8 +103,10 @@ const GOMULU_DOSYALAR: &[(&str, &str)] = &[
     ("kurmanci.py", include_str!("../../../canli_altyazi/kurmanci.py")),
     ("motor.py", include_str!("../../../canli_altyazi/motor.py")),
     ("ses.py", include_str!("../../../canli_altyazi/ses.py")),
+    ("sozluk.py", include_str!("../../../canli_altyazi/sozluk.py")),
     ("sunucu.py", include_str!("../../../canli_altyazi/sunucu.py")),
     ("tanima.py", include_str!("../../../canli_altyazi/tanima.py")),
+    ("tiny.py", include_str!("../../../canli_altyazi/tiny.py")),
 ];
 
 /// Kurulu programın çalışma klasörü (Python, modeller ve motor dosyaları burada).
@@ -362,7 +364,8 @@ async fn gecmis_kaydet(
     // pencere başlığı ve dosya türü adı program dilinde gelir (gelmezse Türkçe)
     let baslik = baslik.unwrap_or_else(|| "Konuşma geçmişini kaydet".into());
     let filtre = filtre.unwrap_or_else(|| "Metin dosyası".into());
-    let mut pencere = app.dialog().file().set_title(&baslik).set_file_name(&ad).add_filter(&filtre, &["txt"]);
+    let srt = ad.ends_with(".srt");
+    let mut pencere = app.dialog().file().set_title(&baslik).set_file_name(&ad).add_filter(&filtre, &[if srt { "srt" } else { "txt" }]);
     if let Ok(d) = app.path().download_dir() {
         pencere = pencere.set_directory(d);
     }
@@ -370,8 +373,8 @@ async fn gecmis_kaydet(
         return Ok(None);
     };
     let yol = secilen.into_path().map_err(|e| e.to_string())?;
-    // BOM: eski Not Defteri / Excel de Türkçe ve Kürtçe harfleri doğru göstersin
-    let mut icerik = String::from("\u{feff}");
+    // BOM: eski Not Defteri / Excel de Türkçe ve Kürtçe harfleri doğru göstersin (oynatıcılar .srt'de istemez)
+    let mut icerik = String::from(if srt { "" } else { "\u{feff}" });
     icerik.push_str(&metin.replace("\r\n", "\n").replace('\n', "\r\n"));
     std::fs::write(&yol, icerik).map_err(|e| format!("Kaydedilemedi: {e}"))?;
     Ok(yol.file_name().map(|a| a.to_string_lossy().into_owned()))
@@ -379,7 +382,8 @@ async fn gecmis_kaydet(
 
 // ---------- kalıcı konuşma geçmişi ----------
 // Her Başlat → Durdur oturumu %APPDATA%\com.canlialtyazi.app\gecmis\<oturum>.jsonl dosyasıdır; her satır bir
-// cümle: {"z": ms, "dil", "hedef", "o": orijinal, "c": çeviri, "rtl", "hrtl"}. Yalnızca bu bilgisayarda durur.
+// cümle: {"z": ms, "dil", "hedef", "o": orijinal, "c": çeviri, "rtl", "hrtl",
+// "b"/"e": konuşmanın başı / sonu (ms, SRT için)}. Yalnızca bu bilgisayarda durur.
 
 fn gecmis_klasoru(app: &AppHandle) -> Result<PathBuf, String> {
     app.path().app_config_dir().map(|d| d.join("gecmis")).map_err(|e| e.to_string())
@@ -517,6 +521,24 @@ fn omni_kur(app: AppHandle) -> Result<(), String> {
     let kok = motor_klasorunu_bul(&app)
         .ok_or_else(bulunamadi_mesaji)?;
     kurulum::omni_baslat(app, kok);
+    Ok(())
+}
+
+/// TinyASR (deneme) dil paketleri: boyut bilgisi.
+#[tauri::command]
+fn tiny_bilgi(app: AppHandle) -> Value {
+    match motor_klasorunu_bul(&app) {
+        Some(k) => kurulum::tiny_bilgi(&k),
+        None => serde_json::json!({"indirme_mb": 0, "destek": false}),
+    }
+}
+
+/// TinyASR (deneme) dil paketlerini arka planda kurar.
+#[tauri::command]
+fn tiny_kur(app: AppHandle) -> Result<(), String> {
+    let kok = motor_klasorunu_bul(&app)
+        .ok_or_else(bulunamadi_mesaji)?;
+    kurulum::tiny_baslat(app, kok);
     Ok(())
 }
 
@@ -664,7 +686,7 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
-            motor_hazirla, motor_komut, motor_yolu_ayarla, bilesen_durumu, bilesen_kur, kaliteli_bilgi, kaliteli_kur, omni_bilgi, omni_kur, hizlandirma_bilgi, hizlandirma_kur, gecmis_kaydet, gecmis_ekle, gecmis_liste, gecmis_oku, gecmis_sil, ayar_oku, ayar_yaz,
+            motor_hazirla, motor_komut, motor_yolu_ayarla, bilesen_durumu, bilesen_kur, kaliteli_bilgi, kaliteli_kur, omni_bilgi, omni_kur, tiny_bilgi, tiny_kur, hizlandirma_bilgi, hizlandirma_kur, gecmis_kaydet, gecmis_ekle, gecmis_liste, gecmis_oku, gecmis_sil, ayar_oku, ayar_yaz,
             guncelleme::guncelleme_denetle, guncelleme::guncelleme_kur, guncelleme::bildirim_gonder
         ])
         .build(tauri::generate_context!())

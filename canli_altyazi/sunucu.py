@@ -47,7 +47,7 @@ def seviye_dongusu(motor: Motor) -> None:
 
 def bilgi_gonder() -> None:
     from .tanima import buyuk_var, gpu_hazir, gpu_karti_var, omni_var
-    from . import ekran_karti
+    from . import ekran_karti, tiny
     from .ceviri import yerel_var
     try:
         analiz = ekran_karti.analiz()
@@ -56,7 +56,7 @@ def bilgi_gonder() -> None:
         analiz = None
     kart = (analiz or {}).get("kart")
     gonder({"tur": "bilgi", "diller": [{"kod": d.kod, "ad": d.ad, "rtl": d.rtl} for d in DILLER],
-            "kurmanci_buyuk": buyuk_var(), "kurmanci_omni": omni_var(), "gpu": gpu_karti_var(), "gpu_hazir": gpu_hazir(),
+            "kurmanci_buyuk": buyuk_var(), "kurmanci_omni": omni_var(), "tiny": tiny.var(), "gpu": gpu_karti_var(), "gpu_hazir": gpu_hazir(),
             # Vulkan ile kullanılabilecek kart (AMD / Intel / NVIDIA) ve hızlandırma modeli kurulu mu
             "ekran_karti": kart["ad"] if kart else None,
             "hizlandirma_var": os.path.isfile(ekran_karti.GENEL_GGML),

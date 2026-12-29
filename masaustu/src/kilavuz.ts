@@ -133,7 +133,10 @@ ${resim("kontrol", "Küçük kontrol çubuğu")}
   <li><b>Ekran kartı yoksa:</b> işlemcide çalışır; daha doğrudur ama altyazı 10–20 saniye geç gelir.</li>
   <li><b>AMD / Intel ekran kartı varsa:</b> Öneriler ekranındaki <b>Kürtçe Büyük — ekran kartı</b> paketiyle (~1,1 GB)
       kartta çalışır, gecikme yaklaşık 3 saniyeye iner. Kartınız uygun değilse bu paket önerilmez.</li>
-</ul>`,
+</ul>
+<p><b>TinyASR (deneme, yalnız Windows, ~133 MB):</b> dört dil için küçük ve çok hızlı konuşma tanıma; işlemcide çalışır.
+Ana pencereden indirilir, <b>kapalı gelir</b>; <b>TinyASR ile tanı</b> kutusuyla açılır. Kürtçe ve Arapçada iyidir; İngilizcede ve gürültülü seste
+kapalı tutun. Boş bıraktığı cümleleri seçili diğer model yazar.</p>`,
     },
     {
       id: "oneriler", baslik: "Bilgisayarınıza göre öneriler ve ekran kartı",
@@ -187,7 +190,13 @@ ${resim("ayarlar", "Ayarlar paneli")}
   <tr><td>${tus("Ctrl", "Alt", "M")}</td><td>Küçük kontrol çubuğu</td></tr>
   <tr><td>${tus("Ctrl", "Alt", "K")}</td><td>Tıklamaları geçir</td></tr>
   <tr><td>${tus("Ctrl", "Alt", "↑")} ${tus("↓")}</td><td>Yazı boyutu</td></tr>
-</table>`,
+</table>
+<p><b>Özel isim sözlüğü:</b> her satıra bir isim yazın; sol taraf konuşulan dildeki yazılış, sağ taraf çeviride görünecek hali:</p>
+<ul>
+  <li><code>Hewlêr = Erbil</code> — konuşmada Hewlêr geçince çeviride Erbil yazar.</li>
+  <li><code>Seyfi Polat</code> — “=” yazmazsanız isim olduğu gibi korunur.</li>
+</ul>
+<p>Değişiklik dinleme sürerken de geçerli olur; yeniden başlatmanız gerekmez.</p>`,
     },
     {
       id: "gecmis", baslik: "Eski konuşmalar (Geçmiş)",
@@ -203,6 +212,9 @@ ${resim("gecmis", "Geçmiş ekranı")}
   <li>${no(4)} <b>Tümünü indir</b>: bütün konuşmaları tek bir metin dosyasında kaydeder.</li>
   <li>${no(5)} <b>Tümünü sil</b>: bütün kayıtları siler.</li>
 </ol>
+<p><b>Video altyazısı (SRT):</b> <b>SRT</b> düğmesi seçili konuşmanın çevirisini, <b>SRT (orijinal)</b> ise konuşulan dildeki metni
+video altyazısı (.srt) olarak kaydeder. Süreler Başlat'a bastığınız andan sayılır: altyazının videoya oturması için videoyu ve Başlat'ı aynı anda başlatın.
+Dosya, video oynatıcılarda ve video düzenleme programlarında açılır.</p>
 <p>Silmeden önce onay sorulur; silinen kayıt geri getirilemez. Kaydetmeyi Ayarlar'daki
 <b>Konuşmaları bu bilgisayarda sakla</b> kutusuyla kapatabilirsiniz.</p>`,
     },
@@ -393,7 +405,10 @@ ${resim("kontrol", "Mini control bar")}
   <li><b>Without a graphics card:</b> it runs on the processor; more accurate, but subtitles arrive 10–20 seconds late.</li>
   <li><b>With an AMD / Intel graphics card:</b> the <b>Kurdish Large — graphics card</b> pack (~1.1 GB) in the Suggestions
       screen runs it on the card, cutting the delay to about 3 seconds. It is not offered if your card is not suitable.</li>
-</ul>`,
+</ul>
+<p><b>TinyASR (trial, Windows only, ~133 MB):</b> small and very fast speech recognition for all four languages; runs on the processor.
+Download it from the main window; it is <b>off by default</b> and is turned on with the <b>Recognize with TinyASR</b> box. It is good for Kurdish and Arabic;
+keep it off for English and noisy audio. Sentences it leaves empty are transcribed by the other selected model.</p>`,
     },
     {
       id: "oneriler", baslik: "Suggestions for your computer and the graphics card",
@@ -448,7 +463,13 @@ ${resim("ayarlar", "Settings panel")}
   <tr><td>${tus("Ctrl", "Alt", "M")}</td><td>Mini control bar</td></tr>
   <tr><td>${tus("Ctrl", "Alt", "K")}</td><td>Click-through</td></tr>
   <tr><td>${tus("Ctrl", "Alt", "↑")} ${tus("↓")}</td><td>Text size</td></tr>
-</table>`,
+</table>
+<p><b>Name dictionary:</b> write one name per line; the left side is the spelling in the spoken language, the right side is what appears in the translation:</p>
+<ul>
+  <li><code>Hewlêr = Erbil</code> — when Hewlêr is spoken, the translation shows Erbil.</li>
+  <li><code>Seyfi Polat</code> — without “=”, the name is kept as it is.</li>
+</ul>
+<p>Changes also apply while listening; you do not need to restart.</p>`,
     },
     {
       id: "gecmis", baslik: "Past conversations (History)",
@@ -464,6 +485,9 @@ ${resim("gecmis", "History screen")}
   <li>${no(4)} <b>Download all</b> saves every conversation in a single text file.</li>
   <li>${no(5)} <b>Delete all</b> removes every record.</li>
 </ol>
+<p><b>Video subtitles (SRT):</b> <b>SRT</b> saves the translation of the selected conversation, and <b>SRT (original)</b> the text in the
+spoken language, as video subtitles (.srt). Times count from the moment you press Start: to match a video, start the video and press Start at the same time.
+The file opens in video players and video editors.</p>
 <p>You are asked to confirm before deleting; deleted records cannot be restored. You can turn saving off with
 <b>Keep conversations on this computer</b> in Settings.</p>`,
     },
@@ -654,7 +678,10 @@ ${resim("kontrol", "Darika kontrolê ya biçûk")}
   <li><b>Heke karta grafîkê tune be:</b> li ser pêvajoyê dixebite; rasttir e, lê binnivîs 10–20 çirkeyan dereng tê.</li>
   <li><b>Heke karta grafîkê ya AMD / Intel hebe:</b> bi pakêta <b>Kurdiya Mezin — karta grafîkê</b> (~1,1 GB) ya di ekrana
       Pêşniyaran de li ser kartê dixebite, dereng dikeve nêzî 3 çirkeyan. Heke karta we ne guncav be, ev pakêt nayê pêşniyarkirin.</li>
-</ul>`,
+</ul>
+<p><b>TinyASR (ceribandin, tenê Windows, ~133 MB):</b> ji bo her çar zimanan naskirina axaftinê ya biçûk û pir bilez; li ser pêvajoyê dixebite.
+Ji pencereya sereke tê daxistin û <b>girtî tê</b>; bi qutiya <b>Bi TinyASR nas bike</b> vedibe. Ji bo Kurdî û Erebî baş e; ji bo Îngilîzî û dengê bi xirecir
+girtî bihêlin. Hevokên ku vala dihêle, modela din a hilbijartî dinivîse.</p>`,
     },
     {
       id: "oneriler", baslik: "Pêşniyarên li gorî komputera we û karta grafîkê",
@@ -708,7 +735,13 @@ ${resim("ayarlar", "Panela mîhengan")}
   <tr><td>${tus("Ctrl", "Alt", "M")}</td><td>Darika kontrolê ya biçûk</td></tr>
   <tr><td>${tus("Ctrl", "Alt", "K")}</td><td>Klîk derbas bibe</td></tr>
   <tr><td>${tus("Ctrl", "Alt", "↑")} ${tus("↓")}</td><td>Mezinahiya nivîsê</td></tr>
-</table>`,
+</table>
+<p><b>Ferhenga navan:</b> di her rêzê de navekî binivîsin; aliyê çepê nivîsa bi zimanê axaftinê, aliyê rastê jî ya ku di wergerê de xuya dibe:</p>
+<ul>
+  <li><code>Hewlêr = Erbil</code> — dema di axaftinê de Hewlêr derbas bibe, di wergerê de Erbil tê nivîsandin.</li>
+  <li><code>Seyfi Polat</code> — heke “=” tune be, nav wek xwe dimîne.</li>
+</ul>
+<p>Guhertin di dema guhdarîkirinê de jî derbasdar dibe; ne hewce ye ku hûn ji nû ve bidin destpêkirin.</p>`,
     },
     {
       id: "gecmis", baslik: "Axaftinên berê (Dîrok)",
@@ -724,6 +757,9 @@ ${resim("gecmis", "Ekrana Dîrokê")}
   <li>${no(4)} <b>Hemûyî daxe</b>: hemû axaftinan di pelekî nivîsê de tomar dike.</li>
   <li>${no(5)} <b>Hemûyî jê bibe</b>: hemû tomaran jê dibe.</li>
 </ol>
+<p><b>Binnivîsa vîdyoyê (SRT):</b> bişkoka <b>SRT</b> wergera axaftina hilbijartî, <b>SRT (orîjînal)</b> jî nivîsa bi zimanê axaftinê
+wek binnivîsa vîdyoyê (.srt) tomar dike. Dem ji kêliya Dest pê bike tê hejmartin: ji bo ku binnivîs li vîdyoyê bê, vîdyoyê û Dest pê bike di heman demê de bidin destpêkirin.
+Pel di lîstikvan û bernameyên sererastkirina vîdyoyê de vedibe.</p>
 <p>Berî jêbirinê pejirandin tê xwestin; tomara jêbirî venagere. Hûn dikarin tomarkirinê di Mîhengan de bi
 <b>Axaftinan li ser vê komputerê biparêze</b> bigirin.</p>`,
     },

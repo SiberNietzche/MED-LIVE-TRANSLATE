@@ -20,8 +20,8 @@ android {
         applicationId = "com.canlialtyazi.app"
         minSdk = 29          // başka uygulamaların sesini yakalama (AudioPlaybackCapture) Android 10 istiyor
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }  // telefonlar + bilgisayardaki emülatör
         externalNativeBuild {
             cmake { arguments += listOf("-DANDROID_STL=c++_static") }

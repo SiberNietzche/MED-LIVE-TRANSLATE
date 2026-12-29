@@ -6,6 +6,8 @@ export interface MotorAyarlari {
   hedef_dil: string;
   kurmanci_kaliteli: boolean; // büyük Kurmancî modeli (kuruluysa)
   kurmanci_omni: boolean;     // deneysel Omnilingual Kurmancî modeli (kuruluysa; kaliteliden önce gelir)
+  tiny: boolean;              // deneme: TinyASR ile tanı (kuruluysa, tüm dillerde önce gelir)
+  sozluk: string;             // özel isim sözlüğü: satır başına "söylenen = çeviride"
   cevrimdisi: boolean;        // çeviri yalnızca bu bilgisayarda (internete metin gönderilmez)
 }
 
@@ -69,7 +71,7 @@ export const TEMALAR: Record<string, Tema> = {
   },
 };
 
-export const VARSAYILAN_MOTOR: MotorAyarlari = { konusma_dili: "kmr", hedef_dil: "tr", kurmanci_kaliteli: false, kurmanci_omni: false, cevrimdisi: false };
+export const VARSAYILAN_MOTOR: MotorAyarlari = { konusma_dili: "kmr", hedef_dil: "tr", kurmanci_kaliteli: false, kurmanci_omni: false, tiny: false, sozluk: "", cevrimdisi: false };
 const DIL_KODLARI = ["kmr", "tr", "en", "ar"];
 
 export const VARSAYILAN_GORUNUM: Gorunum = {
@@ -96,6 +98,7 @@ function motorAyari(eski: any): MotorAyarlari {
   const h = DIL_KODLARI.includes(eski?.hedef_dil) ? eski.hedef_dil : VARSAYILAN_MOTOR.hedef_dil;
   return { konusma_dili: k, hedef_dil: h, kurmanci_kaliteli: eski?.kurmanci_kaliteli === true,
     kurmanci_omni: eski?.kurmanci_omni === true,
+    tiny: eski?.tiny === true, sozluk: typeof eski?.sozluk === "string" ? eski.sozluk : "",
     cevrimdisi: eski?.cevrimdisi === true };
 }
 
@@ -154,6 +157,8 @@ export interface AltyaziOlayi {
   dil: string | null;
   rtl: boolean;
   hedef_rtl: boolean;
+  bas?: number;  // konuşmanın başı / sonu (ms): SRT dışa aktarma için
+  bit?: number;
 }
 
 export const okumaSuresi = (metin: string) => Math.max(2.5, Math.min(7, 1 + metin.length / 15)) * 1000;

@@ -21,6 +21,7 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -213,7 +214,12 @@ class MainActivity : AppCompatActivity(), Canli.Dinleyici {
         // Android 15 uygulamayı ekranın kenarına kadar çizer: durum ve gezinme çubuğu kadar boşluk bırak
         ViewCompat.setOnApplyWindowInsetsListener(kaydir) { v, i ->
             val c = i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            v.setPadding(c.left, c.top, c.right, c.bottom)
+            // klavye açılınca liste kısalır: yazılan alan (isim sözlüğü) klavyenin altında kalmasın
+            val klavye = i.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            v.setPadding(c.left, c.top, c.right, if (klavye > 0) 0 else c.bottom)
+            (v.layoutParams as? ViewGroup.MarginLayoutParams)?.let { l ->
+                if (l.bottomMargin != klavye) { l.bottomMargin = klavye; v.layoutParams = l }
+            }
             WindowInsetsCompat.CONSUMED
         }
 
@@ -320,9 +326,34 @@ class MainActivity : AppCompatActivity(), Canli.Dinleyici {
             isChecked = ayarlar.orijinalGoster
             setOnCheckedChangeListener { _, b -> ayarlar.orijinalGoster = b }
         })
+        sozlukCiz()
         kmrCiz()
         cevrimdisiCiz()
         kok.addView(ayarlarBolum)
+    }
+
+    /** Özel isim sözlüğü: yazdıkça kaydedilir, dinleme sürerken de sıradaki cümleden itibaren geçerli olur. */
+    private fun sozlukCiz() {
+        ayarlarBolum.addView(etiket(Metinler.t("sozluk")).apply { setPadding(0, dp(14), 0, dp(6)) })
+        ayarlarBolum.addView(EditText(this).apply {
+            setText(ayarlar.sozluk)
+            hint = "Hewlêr = Erbil\nSeyfi Polat"
+            contentDescription = Metinler.t("sozluk")
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            setTextColor(tema.metin); setHintTextColor(tema.soluk)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or
+                android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            minLines = 3; gravity = Gravity.TOP or Gravity.START
+            filters = arrayOf(android.text.InputFilter.LengthFilter(20_000))
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(tema.arka); setStroke(dp(1), tema.kenar) }
+            addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun afterTextChanged(s: android.text.Editable?) { ayarlar.sozluk = s.toString() }
+            })
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        ayarlarBolum.addView(yazi(Metinler.t("sozluk.aciklama"), 12f, soluk = true).apply { setPadding(0, dp(6), 0, 0) })
     }
 
     // ------------------------------------------------------------------ Kürtçe modeli (Küçük / Orta)
@@ -624,6 +655,12 @@ class MainActivity : AppCompatActivity(), Canli.Dinleyici {
         dugmeler.addView(dugme("🗑  " + Metinler.t("temizle"), cizgili = true) { temizle() },
             LinearLayout.LayoutParams(0, dp(46), 1f))
         gecmisKart.addView(dugmeler)
+        val srtDugmeler = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(4), 0, dp(4)) }
+        srtDugmeler.addView(dugme("⬇  " + Metinler.t("srt"), cizgili = true) { srtIndir(false) },
+            LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginEnd = dp(8) })
+        srtDugmeler.addView(dugme("⬇  " + Metinler.t("srt.orijinal"), cizgili = true) { srtIndir(true) },
+            LinearLayout.LayoutParams(0, dp(46), 1f))
+        gecmisKart.addView(srtDugmeler)
         gecmisListe = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         gecmisKart.addView(gecmisListe)
         anaBolum.addView(gecmisKart)
@@ -706,20 +743,43 @@ class MainActivity : AppCompatActivity(), Canli.Dinleyici {
             }
         }
         try {
-            val degerler = android.content.ContentValues().apply {
-                put(android.provider.MediaStore.Downloads.DISPLAY_NAME, ad)
-                put(android.provider.MediaStore.Downloads.MIME_TYPE, "text/plain")
-                put(android.provider.MediaStore.Downloads.IS_PENDING, 1)
-            }
-            val uri = contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, degerler)
-                ?: throw IllegalStateException("MediaStore")
-            contentResolver.openOutputStream(uri)!!.use { it.write(metin.toByteArray(Charsets.UTF_8)) }
-            degerler.clear(); degerler.put(android.provider.MediaStore.Downloads.IS_PENDING, 0)
-            contentResolver.update(uri, degerler, null, null)
+            indirilenlereYaz(ad, "text/plain", metin)
             Toast.makeText(this, Metinler.t("indirildi", ad), Toast.LENGTH_LONG).show()
         } catch (e: Exception) {
             Toast.makeText(this, Metinler.t("indir.hata", e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
         }
+    }
+
+    /** Geçmişi video altyazısı olarak kaydeder; her Başlat ayrı dosyadır (süre, Başlat'a basılan andan sayılır). */
+    private fun srtIndir(orijinal: Boolean) {
+        if (Canli.gecmis.isEmpty()) { Toast.makeText(this, Metinler.t("indir.bos"), Toast.LENGTH_SHORT).show(); return }
+        val bicim = java.text.SimpleDateFormat("yyyy-MM-dd HH-mm-ss", java.util.Locale.US)
+        try {
+            val adlar = Canli.gecmis.groupBy { it.oturum }.map { (oturum, satirlar) ->
+                val ad = "MED LIVE TRANSLATE ${bicim.format(Date(oturum))}${if (orijinal) " (${Metinler.t("srt.ek")})" else ""}.srt"
+                val srt = Srt.yap(satirlar.map { Srt.Kayit(if (orijinal) it.orijinal else it.ceviri ?: it.orijinal, it.bas, it.bit) }, oturum)
+                indirilenlereYaz(ad, "application/x-subrip", srt.replace("\n", "\r\n"))
+                ad
+            }
+            Toast.makeText(this, Metinler.t("indirildi", adlar.joinToString("\n")), Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, Metinler.t("indir.hata", e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun indirilenlereYaz(ad: String, tur: String, metin: String) {
+        val degerler = android.content.ContentValues().apply {
+            put(android.provider.MediaStore.Downloads.DISPLAY_NAME, ad)
+            put(android.provider.MediaStore.Downloads.MIME_TYPE, tur)
+            // belirtilmezse Android altyazı dosyasını Filmler klasörüne koyar
+            put(android.provider.MediaStore.Downloads.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS)
+            put(android.provider.MediaStore.Downloads.IS_PENDING, 1)
+        }
+        val uri = contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, degerler)
+            ?: throw IllegalStateException("MediaStore")
+        contentResolver.openOutputStream(uri)!!.use { it.write(metin.toByteArray(Charsets.UTF_8)) }
+        degerler.clear(); degerler.put(android.provider.MediaStore.Downloads.IS_PENDING, 0)
+        contentResolver.update(uri, degerler, null, null)
     }
 
     private fun temizle() {

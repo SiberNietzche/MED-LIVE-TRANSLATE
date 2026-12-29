@@ -67,9 +67,10 @@ object Kurmanci {
         return en
     }
 
-    fun duzelt(c: Context, metin: String): String = duzelt(hazirla(c), metin)
+    /** koru: isim sözlüğündeki kelimeler (küçük harfle); bunlara dokunulmaz. */
+    fun duzelt(c: Context, metin: String, koru: Set<String> = emptySet()): String = duzelt(hazirla(c), metin, koru)
 
-    fun duzelt(s: Map<String, Int>, metin: String): String {
+    fun duzelt(s: Map<String, Int>, metin: String, koru: Set<String> = emptySet()): String {
         if (s.isEmpty() || metin.isEmpty()) return metin
         val t = PARCA.findAll(metin).map { it.value }.toMutableList()
         // 1) birleştirme
@@ -78,7 +79,7 @@ object Kurmanci {
             val a = t[i]; val b = t[i + 2]
             if (t[i + 1] == " " && harfMi(a) && harfMi(b)) {
                 val ka = kucuk(a); val kb = kucuk(b)
-                if ((ka !in s || kb !in s) && (ka + kb) in s) {
+                if (ka !in koru && kb !in koru && (ka !in s || kb !in s) && (ka + kb) in s) {
                     t[i] = a + kb; t.removeAt(i + 1); t.removeAt(i + 1)
                     continue
                 }
@@ -90,7 +91,7 @@ object Kurmanci {
             val w = t[j]
             if (w.length < 3 || !harfMi(w)) continue
             val k = kucuk(w)
-            if (k in s) continue
+            if (k in s || k in koru) continue
             val y = enYakin(k, s) ?: continue
             t[j] = if (w[0].isUpperCase()) y.substring(0, 1).uppercase(java.util.Locale.ROOT) + y.substring(1) else y
         }

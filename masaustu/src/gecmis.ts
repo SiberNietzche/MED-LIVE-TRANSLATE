@@ -4,9 +4,10 @@
 import { invoke } from "@tauri-apps/api/core";
 import { dilAdiCevir, saatBicimi, t, yerel } from "./dil";
 import type { AltyaziOlayi } from "./ortak";
+import { srtYap } from "./srt";
 
 interface Ozet { oturum: string; adet: number; ilk: number | null; son: number | null; ciftler: string[] }
-interface Kayit { z: number; dil: string; hedef: string; o: string; c: string; rtl?: boolean; hrtl?: boolean }
+interface Kayit { z: number; dil: string; hedef: string; o: string; c: string; rtl?: boolean; hrtl?: boolean; b?: number; e?: number }
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -35,7 +36,7 @@ export function oturumBitir() {
 /** Tanınan her cümle diske eklenir (kaydetme kapalıysa çağrılmaz). */
 export function kayitEkle(o: AltyaziOlayi, hedef: string) {
   if (!oturum) oturumBaslat();
-  const k: Kayit = { z: Date.now(), dil: o.dil ?? "", hedef, o: o.orijinal, c: o.ceviri, rtl: o.rtl, hrtl: o.hedef_rtl };
+  const k: Kayit = { z: Date.now(), dil: o.dil ?? "", hedef, o: o.orijinal, c: o.ceviri, rtl: o.rtl, hrtl: o.hedef_rtl, b: o.bas, e: o.bit };
   const ad = oturum!;
   void invoke("gecmis_ekle", { oturum: ad, satir: JSON.stringify(k) }).catch((e) => console.warn("geçmiş yazılamadı", e));
   if (acikMi()) {
@@ -90,7 +91,7 @@ function metneCevir(o: Ozet, kayitlar: Kayit[]) {
 async function dosyaKaydet(metin: string, ad: string) {
   try {
     const kaydedilen = await invoke<string | null>("gecmis_kaydet", {
-      metin: metin + "\n", ad, baslik: t("gecmis.kaydet.baslik"), filtre: t("gecmis.kaydet.filtre"),
+      metin: metin + "\n", ad, baslik: t("gecmis.kaydet.baslik"), filtre: t(ad.endsWith(".srt") ? "gp.srt.filtre" : "gecmis.kaydet.filtre"),
     });
     if (kaydedilen) durumBildir(() => t("gecmis.kaydedildi", { ad: kaydedilen }), "hazir");
   } catch (e) {
@@ -194,6 +195,15 @@ async function seciliyiIndir() {
   await dosyaKaydet(metneCevir(o, kayitlar), `konusma_${o.oturum}.txt`);
 }
 
+/** Seçili konuşmayı video altyazısı olarak kaydeder: çevirisi ya da orijinali. */
+async function srtIndir(orijinal: boolean) {
+  const o = ozetler.find((x) => x.oturum === secili);
+  if (!o) return;
+  const kayitlar = kayitlariAyristir(await invoke<string>("gecmis_oku", { oturum: o.oturum }).catch(() => ""));
+  const srt = srtYap(kayitlar, o.oturum, orijinal);
+  if (srt) await dosyaKaydet(srt, `konusma_${o.oturum}${orijinal ? "_orijinal" : ""}.srt`);
+}
+
 async function tumunuIndir() {
   if (!ozetler.length) return;
   const parcalar: string[] = [];
@@ -240,6 +250,8 @@ export function gecmisKur(bildir: typeof durumBildir) {
   acikMi = () => !$("gp").hidden;
   $("gp-kapat").onclick = gecmisKapat;
   $("gp-indir").onclick = () => void seciliyiIndir();
+  $("gp-srt").onclick = () => void srtIndir(false);
+  $("gp-srt-o").onclick = () => void srtIndir(true);
   $("gp-tum-indir").onclick = () => void tumunuIndir();
   $("gp-sil").onclick = () => {
     const o = ozetler.find((x) => x.oturum === secili);

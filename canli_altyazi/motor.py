@@ -18,6 +18,7 @@ import numpy as np
 
 from . import kurmanci
 from .diller import KOD_ILE
+from .sozluk import Sozluk
 from .ses import BilgisayarSesi
 
 GECIKME_UYARISI = 4  # birleştirmeden sonra hâlâ bu kadar cümle bekliyorsa işlemci yetişemiyor demektir
@@ -33,6 +34,8 @@ class Ayarlar:
     hedef_dil: str = "tr"
     kurmanci_kaliteli: bool = False
     kurmanci_omni: bool = False  # deneysel Omnilingual modeli (kuruluysa; kaliteliden önce gelir)
+    tiny: bool = False         # deneme: TinyASR ile tanı (kuruluysa; tüm dillerde önce gelir)
+    sozluk: str = ""           # özel isim sözlüğü (bkz. sozluk.py)
     cevrimdisi: bool = False   # çeviri yalnızca bu bilgisayarda (internete metin gitmez)
 
     def dogrula(self) -> "Ayarlar":
@@ -43,6 +46,8 @@ class Ayarlar:
         self.kurmanci_kaliteli = bool(self.kurmanci_kaliteli)
         self.kurmanci_omni = bool(self.kurmanci_omni)
         self.cevrimdisi = bool(self.cevrimdisi)
+        self.tiny = bool(self.tiny)
+        self.sozluk = str(self.sozluk or "")
         return self
 
 
@@ -53,6 +58,7 @@ class Motor:
 
         self.olay = olay
         self.ayarlar = Ayarlar()
+        self.sozluk = Sozluk()
         self.tanima = Tanima()
         self.cevirmen = Cevirmen()
         self._dur = threading.Event()
@@ -73,10 +79,15 @@ class Motor:
     def _durum(self, metin: str) -> None:
         self.olay({"tur": "durum", "metin": metin, "hazir": self.hazir})
 
+    def _ayarla(self, ayarlar: Ayarlar) -> None:
+        self.ayarlar = ayarlar.dogrula()
+        self.sozluk = Sozluk(self.ayarlar.sozluk)
+        self.tanima.kelimeler = self.sozluk.kelimeler
+
     # ---------- model ----------
     def onceden_yukle(self, ayarlar: Ayarlar) -> None:
         """Seçili dilin modelini arka planda hazırlar (Başlat beklemesin)."""
-        self.ayarlar = ayarlar.dogrula()
+        self._ayarla(ayarlar)
         threading.Thread(target=self._yukle_guvenli, daemon=True, name="yukleme").start()
 
     def _yukle_guvenli(self) -> None:
@@ -89,12 +100,15 @@ class Motor:
     def _yukle(self) -> None:
         with self._yukleme_kilidi:
             dil, kaliteli = self.ayarlar.konusma_dili, self.ayarlar.kurmanci_kaliteli
-            omni = self.ayarlar.kurmanci_omni
+            omni, tiny = self.ayarlar.kurmanci_omni, self.ayarlar.tiny
             from .tanima import omni_var
+            from .tiny import var as tiny_var
             self.hazir = False
             ek = (" (deneysel)" if omni and omni_var() else " (kaliteli)" if kaliteli else "") if dil == "kmr" else ""
+            if tiny and tiny_var(dil):
+                ek = " (TinyASR)"
             self._durum(f"Hazırlanıyor: {KOD_ILE[dil].ad} konuşma modeli{ek}…")
-            self.tanima.hazirla(dil, kaliteli, omni)
+            self.tanima.hazirla(dil, kaliteli, omni, tiny)
             self.hazir = True
             self.olay({"tur": "cihaz", "deger": self.tanima.cihaz})
             self._bolum_ayari()
@@ -104,7 +118,7 @@ class Motor:
     def baslat(self, ayarlar: Ayarlar) -> None:
         if self.calisiyor:
             return
-        self.ayarlar = ayarlar.dogrula()
+        self._ayarla(ayarlar)
         # Her çalıştırmanın kendi "dur" olayı: Durdur → hemen Başlat yapılınca önceki çalıştırmanın
         # (hâlâ model yükleyen / cümle işleyen) iş parçacıkları yeni oturuma karışmaz, kendi olayıyla biter.
         dur = threading.Event()
@@ -132,10 +146,11 @@ class Motor:
 
     def ayarlari_guncelle(self, ayarlar: Ayarlar) -> None:
         """Çalışırken dil değişikliği: gerekirse diğer model yüklenir."""
-        eski = (self.ayarlar.konusma_dili, self.ayarlar.kurmanci_kaliteli, self.ayarlar.kurmanci_omni)
-        self.ayarlar = ayarlar.dogrula()
+        eski = (self.ayarlar.konusma_dili, self.ayarlar.kurmanci_kaliteli, self.ayarlar.kurmanci_omni,
+                self.ayarlar.tiny)
+        self._ayarla(ayarlar)
         self._bolum_ayari()
-        if (ayarlar.konusma_dili, ayarlar.kurmanci_kaliteli, ayarlar.kurmanci_omni) != eski:
+        if (ayarlar.konusma_dili, ayarlar.kurmanci_kaliteli, ayarlar.kurmanci_omni, ayarlar.tiny) != eski:
             threading.Thread(target=self._yukle_guvenli, daemon=True).start()
 
     def _bolum_ayari(self) -> None:
@@ -150,7 +165,9 @@ class Motor:
         from .tanima import buyuk_var
         from .tanima import omni_var
         omni = self.ayarlar.kurmanci_omni and omni_var()
-        yavas = (kmr and not omni and self.ayarlar.kurmanci_kaliteli and buyuk_var()
+        from .tiny import var as tiny_var
+        tiny = self.ayarlar.tiny and tiny_var(self.ayarlar.konusma_dili)
+        yavas = (kmr and not omni and not tiny and self.ayarlar.kurmanci_kaliteli and buyuk_var()
                  and getattr(self.tanima, "cihaz", "cpu") == "cpu")
         b.sessizlik_ornek = int((0.8 if kmr else 0.5) * 16000)
         b.kisa_sessizlik_ornek = int(0.3 * 16000) if kmr else b.sessizlik_ornek
@@ -202,10 +219,12 @@ class Motor:
 
     def _bolum_geldi(self, bid: int, ses: np.ndarray) -> None:
         with self._kosul:
-            self._kuyruk.append((bid, ses))
+            # konuşmanın gerçek zamanı (SRT dışa aktarma için); sondaki ~0,2 sn pay önemsiz
+            bitis = time.time()
+            self._kuyruk.append((bid, ses, bitis - len(ses) / 16000, bitis))
             self._kuyruk_ornek += len(ses)
             while self._kuyruk_ornek > KUYRUK_EN_UZUN and len(self._kuyruk) > 1:
-                _, eski = self._kuyruk.popleft()
+                eski = self._kuyruk.popleft()[1]
                 self._kuyruk_ornek -= len(eski)
                 self._atilan += 1
             self._kosul.notify()
@@ -219,7 +238,7 @@ class Motor:
                     self._kosul.wait(0.5)
                 if dur.is_set():
                     return
-                bid, ses = self._kuyruk.popleft()
+                bid, ses, bas, bit = self._kuyruk.popleft()
                 self._kuyruk_ornek -= len(ses)
                 # Whisper her seferinde 30 sn'lik pencere işler: süre ne olursa olsun maliyet aynı.
                 # İşlemci geride kaldıysa bekleyen cümleler tek pencerede birleştirilir; böylece
@@ -227,7 +246,7 @@ class Motor:
                 parcalar = [ses]
                 uzunluk = len(ses)
                 while self._kuyruk and uzunluk + len(self._kuyruk[0][1]) + ARA_SESSIZLIK <= BIRLESIK_EN_UZUN:
-                    _, sonraki = self._kuyruk.popleft()
+                    _, sonraki, _, bit = self._kuyruk.popleft()
                     self._kuyruk_ornek -= len(sonraki)
                     parcalar += [np.zeros(ARA_SESSIZLIK, dtype=np.float32), sonraki]
                     uzunluk += ARA_SESSIZLIK + len(sonraki)
@@ -245,41 +264,44 @@ class Motor:
                 uyarildi = False
                 self._durum("Dinleniyor")  # gecikme uyarısı ekranda takılı kalmasın
             try:
-                self._isle(bid, ses, dur)
+                self._isle(bid, ses, dur, (bas, bit))
             except Exception as e:
                 traceback.print_exc()
                 self.olay({"tur": "hata", "metin": f"İşleme hatası: {e}"})
 
-    def _isle(self, bid: int, ses: np.ndarray, dur: threading.Event) -> None:
+    def _isle(self, bid: int, ses: np.ndarray, dur: threading.Event, zaman: tuple[float, float]) -> None:
         dil, hedef = self.ayarlar.konusma_dili, self.ayarlar.hedef_dil
         # sessiz gelen sesi tanımadan önce normalleştir
         tepe = float(np.abs(ses).max()) if ses.size else 0.0
         if 0.0 < tepe < 0.5:
             ses = ses * min(10.0, 0.7 / tepe)
-        orijinal = self.tanima.coz(ses, dil, self.ayarlar.kurmanci_kaliteli, self.ayarlar.kurmanci_omni)
+        orijinal = self.tanima.coz(ses, dil, self.ayarlar.kurmanci_kaliteli, self.ayarlar.kurmanci_omni,
+                                    self.ayarlar.tiny)
         if orijinal and dil == "kmr":
-            orijinal = kurmanci.duzelt(orijinal)  # sözlükte olmayan kelimeleri düzelt
+            orijinal = kurmanci.duzelt(orijinal, self.sozluk.koru)  # sözlükte olmayan kelimeleri düzelt
         if not orijinal:
             return
         # çeviri ayrı iş parçacığında (sıra korunur): ağ beklerken sıradaki cümle tanınmaya başlar
         if dur.is_set():
             return
-        self._cevirici.submit(self._cevir_ve_gonder, bid, orijinal, dil, hedef, dur)
+        self._cevirici.submit(self._cevir_ve_gonder, bid, orijinal, dil, hedef, dur, zaman)
 
-    def _cevir_ve_gonder(self, bid: int, orijinal: str, dil: str, hedef: str, dur: threading.Event) -> None:
+    def _cevir_ve_gonder(self, bid: int, orijinal: str, dil: str, hedef: str, dur: threading.Event,
+                         zaman: tuple[float, float]) -> None:
         try:
-            self._cevir_ve_gonder_(bid, orijinal, dil, hedef, dur)
+            self._cevir_ve_gonder_(bid, orijinal, dil, hedef, dur, zaman)
         except Exception as e:  # iş parçacığı havuzunda hata sessizce kaybolmasın
             traceback.print_exc()
             self.olay({"tur": "hata", "metin": f"Çeviri hatası: {e}"})
 
-    def _cevir_ve_gonder_(self, bid: int, orijinal: str, dil: str, hedef: str, dur: threading.Event) -> None:
+    def _cevir_ve_gonder_(self, bid: int, orijinal: str, dil: str, hedef: str, dur: threading.Event,
+                          zaman: tuple[float, float]) -> None:
         if dur.is_set():  # durdurulmuş ya da önceki oturumdan kalan cümle yeni oturuma düşmesin
             return
         ceviri = ""
         if dil != hedef:
             cevrimdisi = self.ayarlar.cevrimdisi
-            sonuc = self.cevirmen.cevir(orijinal, dil, hedef, yalniz_yerel=cevrimdisi)
+            sonuc = self.cevirmen.cevir(self.sozluk.uygula(orijinal, dil), dil, hedef, yalniz_yerel=cevrimdisi)
             yerel = sonuc is not None and self.cevirmen.son_kaynak == "yerel"
             if cevrimdisi:
                 if sonuc is None and not self._ceviri_uyarildi:
@@ -303,4 +325,5 @@ class Motor:
         self.olay({
             "tur": "son", "id": bid, "kaynak": "bilgisayar", "orijinal": orijinal, "ceviri": ceviri,
             "dil": dil, "rtl": KOD_ILE[dil].rtl, "hedef_rtl": KOD_ILE[hedef].rtl,
+            "bas": round(zaman[0] * 1000), "bit": round(zaman[1] * 1000),
         })
